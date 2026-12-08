@@ -27,6 +27,3 @@ playwright-report/
 .DS_Store
 # Clean export folder for GitHub (see chat notes)
 /B2Bapp/
-
-# graphify knowledge graph (local analysis artifact)
-/graphify-out/
