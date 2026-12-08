@@ -16,7 +16,7 @@
   "crons": [
     {
       "path": "/worker/run/",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 0 * * *"
     }
   ]
 }
