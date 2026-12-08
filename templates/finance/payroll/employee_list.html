@@ -1,0 +1,123 @@
+{% extends "finance/_base.html" %}
+{% load static ui %}
+
+{% block title %}Employees · B2B Manager{% endblock %}
+
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/payroll.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'finance:employee_create' %}">New employee</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'finance:payroll_list' %}">Payroll</a>
+    <span aria-hidden="true">/</span>
+    <span>Employees</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Employees</h1>
+      <p class="finance-subtitle">
+        Staff records behind payroll. Inactive employees stay on file for old
+        payslips but are skipped by Run payroll.
+      </p>
+    </div>
+    <a class="btn btn--primary finance-head__action" href="{% url 'finance:employee_create' %}">New employee</a>
+  </header>
+
+  <div class="finance-summary" role="group" aria-label="Employee counts">
+    {% include "partials/_stat_card.html" with label="Employees" value=counts.total %}
+    {% include "partials/_stat_card.html" with label="Active" value=counts.active hint="Included in payroll" %}
+    {% include "partials/_stat_card.html" with label="Inactive" value=counts.inactive hint="Skipped by payroll" %}
+  </div>
+
+  <form class="filters" method="get" action="" role="search">
+    <div class="filters__search">
+      <label class="filters__search-label" for="employee-q">Search employees</label>
+      <input class="filters__search-input" id="employee-q" type="search" name="q"
+             value="{{ query }}" placeholder="Name, designation, phone or email…">
+    </div>
+    <div class="finance-filter">
+      <label class="finance-filter__label" for="employee-state">Status</label>
+      <select class="field__input finance-filter__control" id="employee-state" name="state">
+        <option value="">All employees</option>
+        <option value="active"{% if state == "active" %} selected{% endif %}>Active</option>
+        <option value="inactive"{% if state == "inactive" %} selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+    <div class="filters__actions">
+      <button type="submit" class="btn btn--primary">Apply</button>
+      <a class="btn btn--ghost" href="?">Reset</a>
+    </div>
+  </form>
+
+  {% if employees %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Employees</caption>
+        <thead>
+          <tr>
+            <th scope="col">Employee</th>
+            <th scope="col" class="hide-mobile">Contact</th>
+            <th scope="col" class="table__th--num">Basic salary</th>
+            <th scope="col" class="hide-mobile">Joined</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for employee in employees %}
+            <tr>
+              <td data-label="Employee" class="table__cell--primary">
+                <span class="payroll-employee__name">{{ employee.name }}</span>
+                <span class="payroll-employee__meta">{{ employee.designation }}</span>
+              </td>
+              <td data-label="Contact" class="hide-mobile payroll-contact">
+                {% if employee.phone %}<span>{{ employee.phone }}</span>{% endif %}
+                {% if employee.email %}<span>{{ employee.email }}</span>{% endif %}
+                {% if not employee.phone and not employee.email %}<span class="payroll-muted">No contact</span>{% endif %}
+              </td>
+              <td data-label="Basic salary" class="table__cell--num payroll-salary">{{ employee.basic_salary|taka }}</td>
+              <td data-label="Joined" class="hide-mobile">{{ employee.joined_on|dmy }}</td>
+              <td data-label="Status">
+                {% if employee.is_active %}
+                  <span class="badge badge--green">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">Active</span>
+                  </span>
+                {% else %}
+                  <span class="badge badge--gray">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">Inactive</span>
+                  </span>
+                {% endif %}
+              </td>
+              <td data-label="Actions">
+                <div class="payroll-employee-actions">
+                  <a class="payroll-run-actions__link" href="{% url 'finance:employee_edit' employee.pk %}">Edit</a>
+                  <form class="payroll-employee-actions__form" method="post" action="{% url 'finance:employee_edit' employee.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="{% if employee.is_active %}deactivate{% else %}activate{% endif %}">
+                    <button type="submit" class="btn btn--ghost">{% if employee.is_active %}Deactivate{% else %}Reactivate{% endif %}</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% if state or query %}
+      {% include "partials/_empty.html" with title="No employees match these filters" message="Try another status or clear the search." action_label="Clear filters" action_url="/finance/payroll/employees/" %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No employees yet" message="Add your first employee to start running payroll." action_label="New employee" action_url="/finance/payroll/employees/new/" %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

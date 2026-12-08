@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}{{ order.reference }} · Supply order · B2B Business Manager{% endblock %}
+{% block page_class %}page-supplychain{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/supplychain.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'supplychain:order_list' %}">Back to orders</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'supplychain:order_list' %}">Supply orders</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ order.reference }}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="supplychain sc-detail">
+
+  <header class="sc-head">
+    <div>
+      <p class="sc-head__eyebrow">{{ order.get_kind_display }} order</p>
+      <h1 class="sc-head__title">{{ order.reference }}</h1>
+      <p class="sc-head__subtitle">
+        {% include "partials/_badge.html" with value=order.status %}
+        <span class="sc-muted">· {{ order.supplier.name }}</span>
+      </p>
+    </div>
+    <div class="sc-head__actions">
+      <a class="btn btn--secondary" href="{% url 'supplychain:order_list' %}?tab={% if order.kind == 'LOCAL_VENDOR' %}local{% else %}imports{% endif %}">Back to tab</a>
+    </div>
+  </header>
+
+  <div class="sc-detail__grid">
+
+    <div class="sc-detail__main">
+
+      <section class="sc-card" aria-labelledby="order-facts">
+        <h2 class="sc-card__title" id="order-facts">Order facts</h2>
+        <dl class="sc-meta">
+          <div class="sc-meta__row">
+            <dt class="sc-meta__label">Supplier</dt>
+            <dd class="sc-meta__value">
+              <a class="sc-link" href="{% url 'supplychain:supplier_edit' order.supplier.pk %}">{{ order.supplier.name }}</a>
+              <span class="sc-meta-line">{{ order.supplier.get_kind_display }}</span>
+            </dd>
+          </div>
+          <div class="sc-meta__row">
+            <dt class="sc-meta__label">Track</dt>
+            <dd class="sc-meta__value">{{ order.get_kind_display }}</dd>
+          </div>
+          <div class="sc-meta__row">
+            <dt class="sc-meta__label">Region</dt>
+            <dd class="sc-meta__value">{{ order.region|default:"—" }}</dd>
+          </div>
+          <div class="sc-meta__row">
+            <dt class="sc-meta__label">Order date</dt>
+            <dd class="sc-meta__value">{{ order.order_date|dmy }}</dd>
+          </div>
+          <div class="sc-meta__row">
+            <dt class="sc-meta__label">Expected</dt>
+            <dd class="sc-meta__value">{{ order.expected_date|dmy|default:"—" }}</dd>
+          </div>
+          <div class="sc-meta__row">
+            <dt class="sc-meta__label">Amount</dt>
+            <dd class="sc-meta__value sc-amount">{{ order.amount|taka }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="sc-card" aria-labelledby="order-lines-title">
+        <h2 class="sc-card__title" id="order-lines-title">Line items</h2>
+        {% if items %}
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Line items on {{ order.reference }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col" class="table__th--num">Qty</th>
+                  <th scope="col" class="table__th--num">Unit price</th>
+                  <th scope="col" class="table__th--num">Line total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for line in items %}
+                  <tr>
+                    <td data-label="Item" class="table__cell--primary">
+                      {{ line.description }}
+                      {% if line.stock_item %}<span class="sc-meta-line">{{ line.stock_item.sku }}</span>{% else %}<span class="sc-meta-line">New product</span>{% endif %}
+                    </td>
+                    <td data-label="Qty" class="table__cell--num">{{ line.quantity }}</td>
+                    <td data-label="Unit price" class="table__cell--num">{{ line.unit_price|taka }}</td>
+                    <td data-label="Line total" class="table__cell--num sc-amount">{{ line.line_total|taka }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr class="sc-total-row">
+                  <td data-label="Total" colspan="3" class="sc-total-label">Order total</td>
+                  <td data-label="Order total" class="table__cell--num sc-total-value">{{ order.item_total|taka }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        {% else %}
+          <p class="sc-note">No line items were recorded on this order.</p>
+        {% endif %}
+      </section>
+
+    </div>
+
+    <aside class="sc-detail__side">
+
+      <section class="sc-card" aria-labelledby="status-actions-title">
+        <h2 class="sc-card__title" id="status-actions-title">Status</h2>
+
+        {% if order.status == "CANCELLED" %}
+          <p class="sc-note">This order was cancelled. No further status changes are available.</p>
+        {% elif order.status == "DELIVERED" %}
+          <p class="sc-note">This order is complete. Stock and ledger were posted when it was received.</p>
+        {% elif next_statuses %}
+          <form class="sc-status-form" method="post" action="{% url 'supplychain:order_status' order.pk %}">
+            {% csrf_token %}
+            <div class="field sc-filter">
+              <label class="field__label" for="next-status">Next status</label>
+              <select class="field__input" id="next-status" name="status">
+                {% for option in next_statuses %}
+                  <option value="{{ option.value }}">{{ option.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn--secondary">Update status</button>
+          </form>
+        {% else %}
+          <p class="sc-note">No further status changes are available.</p>
+        {% endif %}
+
+        <div class="sc-receive">
+          {% if order.status == "DELIVERED" %}
+            <p class="sc-receive__state">
+              <span class="badge badge--green">
+                <span class="badge__dot" aria-hidden="true"></span>
+                <span class="badge__label">Delivered</span>
+              </span>
+            </p>
+            <button type="button" class="btn btn--primary" disabled>Receive order</button>
+            <p class="sc-note">Received once. The button is disabled to prevent a double receipt.</p>
+          {% elif can_receive %}
+            <form method="post" action="{% url 'supplychain:order_receive' order.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--primary">Receive order</button>
+            </form>
+            <p class="sc-note">Receiving increments stock and posts one purchase ledger entry.</p>
+          {% else %}
+            <button type="button" class="btn btn--primary" disabled>Receive order</button>
+            <p class="sc-note">
+              {% if order.kind == "LOCAL_VENDOR" %}Available once the vendor order is placed.{% else %}Available once the shipment is in transit or at customs.{% endif %}
+            </p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="sc-card" aria-labelledby="timeline-title">
+        <h2 class="sc-card__title" id="timeline-title">Timeline</h2>
+        {% if order.status == "CANCELLED" %}
+          <p class="sc-receive__state">
+            <span class="badge badge--red">
+              <span class="badge__dot" aria-hidden="true"></span>
+              <span class="badge__label">Cancelled</span>
+            </span>
+          </p>
+        {% endif %}
+        <ol class="sc-timeline">
+          {% for step in timeline %}
+            <li class="sc-timeline__step is-{{ step.state }}">
+              <span class="sc-timeline__dot" aria-hidden="true"></span>
+              <span class="sc-timeline__label">{{ step.label }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

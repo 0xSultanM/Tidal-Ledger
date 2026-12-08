@@ -1,0 +1,61 @@
+{% load ui %}
+
+<div class="automation-counts" aria-label="Job counters">
+  <span class="automation-counts__item">
+    <span class="automation-counts__value">{{ sent_count }}</span>
+    <span class="automation-counts__label">Messages sent</span>
+  </span>
+  <span class="automation-counts__item">
+    <span class="automation-counts__value">{{ failed_count }}</span>
+    <span class="automation-counts__label">Failed</span>
+  </span>
+  <span class="automation-counts__item">
+    <span class="automation-counts__value">{{ audience_count }}</span>
+    <span class="automation-counts__label">Recipients queued</span>
+  </span>
+  <span class="automation-counts__item">
+    <span class="automation-counts__value">{{ log_total }}</span>
+    <span class="automation-counts__label">Log rows</span>
+  </span>
+</div>
+
+{% if logs %}
+  <div class="table-wrap">
+    <table class="table automation-table">
+      <caption class="sr-only">Per-message send evidence</caption>
+      <thead>
+        <tr>
+          <th scope="col">Recipient</th>
+          <th scope="col">Result</th>
+          <th scope="col">Detail</th>
+          <th scope="col">Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td data-label="Recipient" class="table__cell--primary">{{ log.email }}</td>
+            <td data-label="Result">
+              {% if log.ok %}
+                {% include "partials/_badge.html" with value="DELIVERED" %}
+              {% else %}
+                {% include "partials/_badge.html" with value="FAILED" %}
+              {% endif %}
+            </td>
+            <td data-label="Detail">
+              {% if log.error %}
+                <span class="text-muted">{{ log.error }}</span>
+              {% else %}
+                <span class="text-muted">Email accepted by the backend</span>
+              {% endif %}
+            </td>
+            <td data-label="Time">{{ log.created_at|dmy }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+{% else %}
+  {% include "partials/_empty.html" with title="No messages yet" message="Run the worker to deliver this job and fill the log." %}
+{% endif %}

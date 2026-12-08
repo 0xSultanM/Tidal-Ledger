@@ -1,0 +1,143 @@
+{% extends "finance/_base.html" %}
+{% load ui %}
+
+{% block title %}General ledger · B2B Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'finance:ledger_create' %}">New entry</a>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">General ledger</h1>
+      <p class="finance-subtitle">
+        Every cash movement, filtered by type and date. Totals are for the
+        filtered set, not just this page.
+      </p>
+    </div>
+    <a class="btn btn--primary finance-head__action" href="{% url 'finance:ledger_create' %}">New entry</a>
+  </header>
+
+  <form class="filters finance-filters" method="get" action="" role="search">
+    <div class="filters__search">
+      <label class="filters__search-label" for="ledger-q">Search counterparty</label>
+      <input class="filters__search-input" id="ledger-q" type="search" name="q"
+             value="{{ query }}" placeholder="Search counterparty…">
+    </div>
+    <div class="finance-filter">
+      <label class="finance-filter__label" for="ledger-type">Type</label>
+      <select class="field__input finance-filter__control" id="ledger-type" name="type">
+        <option value="">All types</option>
+        {% for value, label in type_choices %}
+          <option value="{{ value }}"{% if value == selected_type %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="finance-filter">
+      <label class="finance-filter__label" for="ledger-from">From</label>
+      <input class="field__input finance-filter__control" id="ledger-from" type="date"
+             name="date_from" value="{{ date_from|date:'Y-m-d' }}">
+    </div>
+    <div class="finance-filter">
+      <label class="finance-filter__label" for="ledger-to">To</label>
+      <input class="field__input finance-filter__control" id="ledger-to" type="date"
+             name="date_to" value="{{ date_to|date:'Y-m-d' }}">
+    </div>
+    {% if direction %}<input type="hidden" name="direction" value="{{ direction }}">{% endif %}
+    <div class="filters__actions">
+      <button type="submit" class="btn btn--primary">Apply</button>
+      <a class="btn btn--ghost" href="?">Reset</a>
+      <a class="btn btn--ghost" href="{{ export_url }}">Export CSV</a>
+    </div>
+  </form>
+
+  <div class="filters__chips finance-chips" role="group" aria-label="Quick filters">
+    {% for chip in filter_chips %}
+      <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>
+    {% endfor %}
+  </div>
+
+  {% if entries %}
+    <div class="table-wrap finance-table-wrap">
+      <table class="table">
+        <caption class="sr-only">Filtered ledger entries</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Type</th>
+            <th scope="col">Description</th>
+            <th scope="col">Counterparty</th>
+            <th scope="col" class="table__th--num finance-amount-col">Inflow</th>
+            <th scope="col" class="table__th--num finance-amount-col">Outflow</th>
+            <th scope="col" class="table__th--num finance-amount-mobile">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr>
+              <td data-label="Date">{{ entry.date|dmy }}</td>
+              <td data-label="Type">
+                {% if entry.is_inflow %}
+                  <span class="badge badge--green">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">{{ entry.get_type_display }}</span>
+                  </span>
+                {% else %}
+                  <span class="badge badge--amber">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">{{ entry.get_type_display }}</span>
+                  </span>
+                {% endif %}
+              </td>
+              <td data-label="Description" class="table__cell--primary">{{ entry.description }}</td>
+              <td data-label="Counterparty">{{ entry.counterparty|default:"—" }}</td>
+              <td data-label="Inflow" class="table__cell--num finance-amount-col">
+                {% if entry.is_inflow %}
+                  <span class="finance-amount finance-amount--in">+{{ entry.amount|taka }}</span>
+                {% else %}—{% endif %}
+              </td>
+              <td data-label="Outflow" class="table__cell--num finance-amount-col">
+                {% if not entry.is_inflow %}
+                  <span class="finance-amount finance-amount--out">−{{ entry.amount|taka }}</span>
+                {% else %}—{% endif %}
+              </td>
+              <td data-label="Amount" class="table__cell--num finance-amount-mobile">
+                {% if entry.is_inflow %}
+                  <span class="finance-amount finance-amount--in">+{{ entry.amount|taka }}</span>
+                {% else %}
+                  <span class="finance-amount finance-amount--out">−{{ entry.amount|taka }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="finance-table__foot">
+          <tr>
+            <td data-label="Totals" colspan="4" class="finance-totals__label">Totals (filtered)</td>
+            <td data-label="Inflow total" class="table__cell--num">{{ totals.inflow|taka }}</td>
+            <td data-label="Outflow total" class="table__cell--num">{{ totals.outflow|taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="finance-net">
+      <span class="finance-net__label">Net cash (inflow − outflow)</span>
+      <span class="finance-net__value{% if totals.net < 0 %} finance-net__value--negative{% endif %}">
+        {{ totals.net|taka }}
+      </span>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+
+  {% else %}
+    {% if query or selected_type or direction or date_from or date_to %}
+      {% include "partials/_empty.html" with title="No ledger entries match these filters" message="Try a wider date range or clear the filters." action_label="Clear filters" action_url="/finance/ledger/" secondary_label="New entry" secondary_url="/finance/ledger/new/" %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No ledger entries yet" message="Post your first cash movement to start the ledger." action_label="New entry" action_url="/finance/ledger/new/" %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

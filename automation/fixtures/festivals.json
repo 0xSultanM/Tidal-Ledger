@@ -1,0 +1,142 @@
+[
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Victory Day",
+      "date": "2026-12-16",
+      "kind": "NATIONAL_DAY",
+      "greeting_tag": "",
+      "remind_before_days": 14
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Christmas",
+      "date": "2026-12-25",
+      "kind": "FESTIVAL",
+      "greeting_tag": "Merry Christmas",
+      "remind_before_days": 21
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Winter Jamai Shashthi",
+      "date": "2027-01-12",
+      "kind": "COMMERCIAL",
+      "greeting_tag": "",
+      "remind_before_days": 21
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Ramadan Start",
+      "date": "2027-02-09",
+      "kind": "COMMERCIAL",
+      "greeting_tag": "Ramadan Mubarak",
+      "remind_before_days": 21
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Pohela Falgun",
+      "date": "2027-02-14",
+      "kind": "COMMERCIAL",
+      "greeting_tag": "শুভ বসন্ত",
+      "remind_before_days": 21
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "International Mother Language Day (Shaheed Day)",
+      "date": "2027-02-21",
+      "kind": "NATIONAL_DAY",
+      "greeting_tag": "",
+      "remind_before_days": 14
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Chaand Raat",
+      "date": "2027-03-09",
+      "kind": "COMMERCIAL",
+      "greeting_tag": "Chaand Raat Mubarak",
+      "remind_before_days": 14
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Eid-ul-Fitr",
+      "date": "2027-03-10",
+      "kind": "FESTIVAL",
+      "greeting_tag": "Eid Mubarak",
+      "remind_before_days": 21
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Independence Day",
+      "date": "2027-03-26",
+      "kind": "NATIONAL_DAY",
+      "greeting_tag": "",
+      "remind_before_days": 14
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Pohela Boishakh (1434)",
+      "date": "2027-04-14",
+      "kind": "FESTIVAL",
+      "greeting_tag": "শুভ নববর্ষ",
+      "remind_before_days": 21
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "May Day",
+      "date": "2027-05-01",
+      "kind": "NATIONAL_DAY",
+      "greeting_tag": "",
+      "remind_before_days": 14
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Eid-ul-Adha",
+      "date": "2027-05-17",
+      "kind": "FESTIVAL",
+      "greeting_tag": "Eid Mubarak",
+      "remind_before_days": 21
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Summer Monsoon Clearance",
+      "date": "2027-06-01",
+      "kind": "COMMERCIAL",
+      "greeting_tag": "",
+      "remind_before_days": 14
+    }
+  },
+  {
+    "model": "automation.festivalevent",
+    "fields": {
+      "name": "Durga Puja (Bijoya Dashami)",
+      "date": "2027-10-10",
+      "kind": "FESTIVAL",
+      "greeting_tag": "Joy Ma Durga",
+      "remind_before_days": 21
+    }
+  }
+]

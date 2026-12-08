@@ -1,0 +1,29 @@
+{% comment %}Support §7.4 — resolved today + average first response (real data).{% endcomment %}
+<section class="dash-card" data-widget="support-stats">
+  <header class="dash-card__head">
+    <h2 class="dash-card__title">Today's service level</h2>
+  </header>
+  <ul class="dash-list">
+    <li class="dash-list__row">
+      <span class="dash-list__main">
+        <span class="dash-list__title">Resolved today</span>
+        <span class="dash-list__sub">Closed since midnight</span>
+      </span>
+      <span class="dash-list__value">{{ summary.resolved_today }}</span>
+    </li>
+    <li class="dash-list__row">
+      <span class="dash-list__main">
+        <span class="dash-list__title">Avg first response</span>
+        <span class="dash-list__sub">First public staff reply</span>
+      </span>
+      <span class="dash-list__value">{{ avg_response.display }}</span>
+    </li>
+    <li class="dash-list__row">
+      <span class="dash-list__main">
+        <span class="dash-list__title">Waiting on customer</span>
+        <span class="dash-list__sub">Threads safe to nudge</span>
+      </span>
+      <span class="dash-list__value">{{ summary.pending_customer }}</span>
+    </li>
+  </ul>
+</section>

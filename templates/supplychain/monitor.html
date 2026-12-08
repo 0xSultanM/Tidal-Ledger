@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Supply monitor · B2B Business Manager{% endblock %}
+{% block page_class %}page-supplychain{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/supplychain.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'supplychain:order_list' %}">All orders</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'supplychain:order_list' %}">Supply orders</a>
+    <span aria-hidden="true">/</span>
+    <span>Monitor</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="supplychain sc-monitor">
+
+  <header class="sc-head">
+    <div>
+      <p class="sc-head__eyebrow">Supply chain</p>
+      <h1 class="sc-head__title">Supply monitor</h1>
+      <p class="sc-head__subtitle">
+        Live status board for shipments in transit, at customs, and local-vendor
+        orders still pending.
+      </p>
+    </div>
+    <div class="sc-head__actions">
+      <a class="btn btn--secondary" href="{% url 'supplychain:order_list' %}">Orders</a>
+    </div>
+  </header>
+
+  {# 5 s refresh via static/js/app.js [data-poll]; the target is text-only. #}
+  <div class="sc-sync"
+       data-poll="{{ poll_url }}"
+       data-poll-target="#monitor-sync-text">
+    <span class="sc-sync__dot" aria-hidden="true"></span>
+    <span class="sc-sync__text" id="monitor-sync-text" aria-live="polite">{{ sync_text }}</span>
+  </div>
+
+  <nav class="sc-tabs" aria-label="Monitor tracks">
+    {% for item in tabs %}
+      <a class="sc-tab{% if item.active %} is-active{% endif %}"
+         href="{{ item.url }}"
+         {% if item.active %}aria-current="page"{% endif %}>
+        {{ item.label }} <span class="sc-tab__count">{{ item.count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <form class="sc-filters sc-filters--single" method="get" action="{% url 'supplychain:order_monitor' %}">
+    <input type="hidden" name="track" value="{{ track }}">
+    <div class="field sc-filter">
+      <label class="field__label" for="monitor-region">Region</label>
+      <select class="field__input" id="monitor-region" name="region">
+        <option value="">All regions</option>
+        {% for value in regions %}
+          <option value="{{ value }}"{% if region == value %} selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sc-filter__actions">
+      <button type="submit" class="btn btn--secondary">Apply region</button>
+      {% if region %}
+        <a class="btn btn--ghost" href="{{ clear_region_url }}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% include "supplychain/monitor_board.html" %}
+
+</div>
+{% endblock %}

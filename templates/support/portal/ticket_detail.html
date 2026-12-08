@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Ticket #{{ ticket.pk }} · {{ ticket.title }} · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'support:my_tickets' %}">My tickets</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'support:portal_home' %}">Customer portal</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'support:my_tickets' %}">My tickets</a>
+    <span aria-hidden="true">/</span>
+    <span>#{{ ticket.pk }}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="support-detail">
+
+  <header class="support-head">
+    <div>
+      <p class="support-head__eyebrow">Ticket #{{ ticket.pk }}</p>
+      <h1 class="support-head__title">{{ ticket.title }}</h1>
+      <p class="support-badges">
+        {% include "partials/_badge.html" with value=ticket.status %}
+        {% include "partials/_badge.html" with value=ticket.priority %}
+        <span class="ticket-source ticket-source--{{ ticket.source|lower }}">{{ ticket.get_source_display }}</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="support-detail__grid">
+
+    <div class="support-detail__main">
+      <section class="support-panel support-thread-panel" aria-labelledby="portal-thread">
+        <h2 class="support-panel__title" id="portal-thread">Conversation</h2>
+        {% include "partials/_thread.html" with messages=thread_messages %}
+      </section>
+
+      <section class="support-panel support-composer" id="ticket-reply" aria-labelledby="portal-reply-title">
+        <h2 class="support-panel__title" id="portal-reply-title">Add a message</h2>
+        <form method="post" action="{% url 'support:portal_ticket_detail' ticket.pk %}">
+          {% csrf_token %}
+          {% include "partials/_field.html" with field=reply_form.body %}
+          <div class="support-reply-actions">
+            <button type="submit" class="btn btn--primary">Send message</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <aside class="support-detail__aside">
+      <section class="support-panel" aria-labelledby="portal-facts">
+        <h2 class="support-panel__title" id="portal-facts">Ticket details</h2>
+        <dl class="support-facts">
+          <div class="support-facts__row">
+            <dt class="support-facts__label">Status</dt>
+            <dd class="support-facts__value">{% include "partials/_badge.html" with value=ticket.status %}</dd>
+          </div>
+          <div class="support-facts__row">
+            <dt class="support-facts__label">Priority</dt>
+            <dd class="support-facts__value">{% include "partials/_badge.html" with value=ticket.priority %}</dd>
+          </div>
+          <div class="support-facts__row">
+            <dt class="support-facts__label">Opened</dt>
+            <dd class="support-facts__value">{{ ticket.created_at|dmy }}</dd>
+          </div>
+          <div class="support-facts__row">
+            <dt class="support-facts__label">Last update</dt>
+            <dd class="support-facts__value">{{ ticket.updated_at|dmy }}</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

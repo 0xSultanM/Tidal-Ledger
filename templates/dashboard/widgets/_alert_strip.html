@@ -1,0 +1,30 @@
+{% comment %}
+Manager §7.1 — stock/shipment alert strip with click-through.  Every link
+carries the filter it describes so the list opens already narrowed; the link
+targets are the real inventory/supply list views (02 §2.3 ≤2 clicks).
+
+Server-rendered counts are the no-JS fallback; ``data-fetch`` refreshes the
+strip from ``/api/dashboard/summary.json`` (the endpoint returns an ``html``
+fragment rendered with ``fragment=True`` so the swapped copy has no wrapper or
+fetch hook and cannot loop).
+{% endcomment %}
+{% if not fragment %}<div data-widget="alert-strip" data-fetch="{% url 'dashboard:api_summary' %}">{% endif %}
+  {% if summary.low_stock or summary.out_of_stock or summary.overdue_shipments %}
+    <div class="alert-strip" role="status">
+      <span>
+        <strong>{{ summary.low_stock }} low</strong> · <strong>{{ summary.out_of_stock }} out of stock</strong>
+        · {{ summary.overdue_shipments }} shipment{{ summary.overdue_shipments|pluralize }} past expected date
+      </span>
+      <span class="dashboard__actions">
+        <a class="dash-card__link" href="{% url 'inventory:stock_list' %}?status=LOW_STOCK">Low stock →</a>
+        <a class="dash-card__link" href="{% url 'inventory:stock_list' %}?status=OUT_OF_STOCK">Out of stock →</a>
+        <a class="dash-card__link" href="{% url 'supplychain:order_list' %}?status=IN_TRANSIT">Overdue shipments →</a>
+      </span>
+    </div>
+  {% else %}
+    <div class="alert-strip alert-strip--clear" role="status">
+      <span>All stock levels healthy — no low items or overdue shipments.</span>
+      <a class="dash-card__link" href="{% url 'inventory:stock_list' %}">Open inventory →</a>
+    </div>
+  {% endif %}
+{% if not fragment %}</div>{% endif %}

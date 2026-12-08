@@ -1,0 +1,77 @@
+{% extends "finance/_base.html" %}
+{% load static ui %}
+
+{% block title %}{% if employee %}Edit {{ employee.name }}{% else %}New employee{% endif %} · B2B Manager{% endblock %}
+
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/payroll.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'finance:payroll_list' %}">Payroll</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'finance:employee_list' %}">Employees</a>
+    <span aria-hidden="true">/</span>
+    <span>{% if employee %}Edit{% else %}New{% endif %}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page finance-page--narrow">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">{% if employee %}Edit employee{% else %}New employee{% endif %}</h1>
+      <p class="finance-subtitle">
+        Basic salary is the gross pay used by Run payroll. Inactive employees
+        keep their history but are skipped for new months.
+      </p>
+    </div>
+  </header>
+
+  <form class="finance-card finance-form" method="post" action="" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="finance-form__grid">
+      {% include "partials/_field.html" with field=form.name %}
+      {% include "partials/_field.html" with field=form.designation %}
+      {% include "partials/_field.html" with field=form.phone %}
+      {% include "partials/_field.html" with field=form.email %}
+      {% include "partials/_field.html" with field=form.basic_salary %}
+      {% include "partials/_field.html" with field=form.joined_on %}
+      {% include "partials/_field.html" with field=form.is_active %}
+    </div>
+
+    <div class="finance-form__actions">
+      <button type="submit" class="btn btn--primary">{% if employee %}Save changes{% else %}Add employee{% endif %}</button>
+      <a class="btn btn--ghost" href="{% url 'finance:employee_list' %}">Cancel</a>
+    </div>
+  </form>
+
+  {% if employee %}
+    <form class="finance-card finance-danger-zone" method="post" action="{% url 'finance:employee_edit' employee.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="{% if employee.is_active %}deactivate{% else %}activate{% endif %}">
+      <div>
+        <p class="finance-danger-zone__text">
+          {% if employee.is_active %}
+            Deactivating keeps every past payroll run and payslip, but this
+            employee will be skipped by future Run payroll actions.
+          {% else %}
+            Reactivating includes this employee again in future Run payroll
+            actions.
+          {% endif %}
+        </p>
+      </div>
+      <button type="submit" class="btn {% if employee.is_active %}btn--danger{% else %}btn--secondary{% endif %}">
+        {% if employee.is_active %}Deactivate employee{% else %}Reactivate employee{% endif %}
+      </button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

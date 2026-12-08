@@ -1,0 +1,93 @@
+{% extends "finance/_base.html" %}
+{% load static %}
+{% load ui %}
+
+{% block title %}Payables aging · B2B Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'finance:receivable_list' %}">Receivables</a>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Payables aging</h1>
+      <p class="finance-subtitle">
+        Open supplier bills grouped by days past due. Overdue rows carry a red
+        flag and settle through <code>mark_paid()</code> from the record-payment
+        drawer.
+      </p>
+    </div>
+    <a class="btn btn--secondary finance-head__action" href="{% url 'finance:receivable_list' %}">Receivables</a>
+  </header>
+
+  <div class="aging-buckets" role="list" aria-label="Aging buckets">
+    {% for bucket in buckets %}
+      <div class="aging-bucket" role="listitem">
+        <span class="aging-bucket__label">{{ bucket.label }}</span>
+        <span class="aging-bucket__amount" data-bucket-amount="{{ bucket.key }}">{{ bucket.amount|taka }}</span>
+        <span class="aging-bucket__count"><span data-bucket-count="{{ bucket.key }}">{{ bucket.count }}</span> item{{ bucket.count|pluralize }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="aging-open-total">
+    <strong data-aging-open-total>{{ open_total }}</strong> open payable{{ open_total|pluralize }}
+    · {{ open_amount|taka }} outstanding · as of {{ as_of|dmy }}
+  </p>
+
+  <form class="filters finance-filters" method="get" action="" role="search">
+    <div class="filters__search">
+      <label class="filters__search-label" for="payable-q">Search supplier</label>
+      <input class="filters__search-input" id="payable-q" type="search" name="q"
+             value="{{ query }}" placeholder="Search supplier…">
+    </div>
+    <div class="filters__actions">
+      <button type="submit" class="btn btn--primary">Apply</button>
+      <a class="btn btn--ghost" href="?">Reset</a>
+    </div>
+  </form>
+
+  {% include "finance/aging/_aging_donut.html" with donut_title="Payable aging mix" %}
+
+  {% if rows %}
+    <div class="table-wrap finance-table-wrap">
+      <table class="table aging-table">
+        <caption class="sr-only">Open payables, aging days and status</caption>
+        <thead>
+          <tr>
+            <th scope="col">Supplier</th>
+            <th scope="col" class="table__th--num">Outstanding</th>
+            <th scope="col">Due date</th>
+            <th scope="col" class="table__th--num">Days past due</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% include "finance/aging/_aging_row.html" with row=row kind=kind %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+
+    {% for row in rows %}
+      {% include "finance/aging/_payment_drawer.html" with row=row kind=kind %}
+    {% endfor %}
+  {% else %}
+    {% if query %}
+      {% include "partials/_empty.html" with title="No payables match this supplier" message="Clear the search to see every open bill." action_label="Clear search" action_url="/finance/payables/" %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No open payables" message="Every supplier bill is settled — nothing is aging right now." %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {% include "finance/aging/_drawer_script.html" %}
+  <script src="{% static 'js/charts.js' %}" defer></script>
+{% endblock %}

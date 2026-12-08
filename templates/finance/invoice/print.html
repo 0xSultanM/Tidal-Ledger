@@ -1,0 +1,123 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="print-format" content="A4">
+  <title>{{ invoice.number }} · B2B Manager</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/apps/invoice.css' %}">
+</head>
+<body class="invoice-print">
+  {# Screen-only toolbar; the @media print block hides every button/link. #}
+  <div class="invoice-print__toolbar">
+    <a class="btn btn--ghost" href="{% url 'finance:invoice_detail' invoice.pk %}">Back to invoice</a>
+    <button type="button" class="btn btn--primary" data-action="print-invoice">Print / Save PDF</button>
+  </div>
+
+  <main class="invoice-sheet">
+    <header class="invoice-sheet__head">
+      <div class="invoice-sheet__brand">
+        <p class="invoice-sheet__company">B2B Business Manager</p>
+        <p class="invoice-sheet__tagline">Wholesale &amp; distribution · Dhaka, Bangladesh</p>
+        <p class="invoice-sheet__muted">Amounts in Bangladeshi Taka (BDT)</p>
+      </div>
+      <div class="invoice-sheet__ref">
+        <p class="invoice-sheet__title">Invoice</p>
+        <div class="invoice-sheet__ref-row">
+          <span class="invoice-sheet__ref-label">Number</span>
+          <span class="invoice-sheet__ref-value">{{ invoice.number }}</span>
+        </div>
+        <div class="invoice-sheet__ref-row">
+          <span class="invoice-sheet__ref-label">Issued</span>
+          <span class="invoice-sheet__ref-value">{{ invoice.issued_on|dmy }}</span>
+        </div>
+        <div class="invoice-sheet__ref-row">
+          <span class="invoice-sheet__ref-label">Due</span>
+          <span class="invoice-sheet__ref-value">{{ invoice.due_on|dmy }}</span>
+        </div>
+        <div class="invoice-sheet__ref-row">
+          <span class="invoice-sheet__ref-label">Status</span>
+          {% include "partials/_badge.html" with value=invoice.status %}
+        </div>
+      </div>
+    </header>
+
+    <section class="invoice-sheet__parties">
+      <div>
+        <p class="invoice-sheet__label">Billed to</p>
+        <p class="invoice-sheet__name">{{ invoice.customer.company|default:invoice.customer.name }}</p>
+        {% if invoice.customer.company %}<p class="invoice-sheet__muted">{{ invoice.customer.name }}</p>{% endif %}
+        <p class="invoice-sheet__muted">{{ invoice.customer.email }}</p>
+        {% if invoice.customer.phone %}<p class="invoice-sheet__muted">{{ invoice.customer.phone }}</p>{% endif %}
+        {% if invoice.customer.area %}<p class="invoice-sheet__muted">{{ invoice.customer.area }}</p>{% endif %}
+      </div>
+      <div>
+        <p class="invoice-sheet__label">Payment</p>
+        <p class="invoice-sheet__muted">Please pay by {{ invoice.due_on|dmy }}.</p>
+        <p class="invoice-sheet__muted">Quote invoice {{ invoice.number }} with your payment.</p>
+        {% if invoice.status == "VOID" %}
+          <p class="invoice-sheet__muted"><strong>This invoice is void.</strong></p>
+        {% endif %}
+      </div>
+    </section>
+
+    <table class="invoice-sheet__table">
+      <caption class="sr-only">Invoice lines</caption>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Description</th>
+          <th scope="col" class="invoice-sheet__num">Qty</th>
+          <th scope="col" class="invoice-sheet__num">Unit price</th>
+          <th scope="col" class="invoice-sheet__num">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>
+              {{ line.description }}
+              {% if line.stock_item %}<span class="invoice-sheet__muted">({{ line.stock_item.sku }})</span>{% endif %}
+            </td>
+            <td class="invoice-sheet__num">{{ line.quantity }}</td>
+            <td class="invoice-sheet__num">{{ line.unit_price|taka }}</td>
+            <td class="invoice-sheet__num">{{ line.line_total|taka }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="invoice-sheet__muted">No lines on this invoice.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="invoice-sheet__totals">
+      <div class="invoice-sheet__totals-row">
+        <span class="invoice-sheet__totals-label">Subtotal</span>
+        <span class="invoice-sheet__totals-value">{{ invoice.subtotal|taka }}</span>
+      </div>
+      <div class="invoice-sheet__totals-row">
+        <span class="invoice-sheet__totals-label">Tax</span>
+        <span class="invoice-sheet__totals-value">{{ invoice.tax|taka }}</span>
+      </div>
+      <div class="invoice-sheet__totals-row invoice-sheet__grand">
+        <span class="invoice-sheet__totals-label">Total due</span>
+        <span class="invoice-sheet__totals-value">{{ invoice.total|taka }}</span>
+      </div>
+    </div>
+
+    <footer class="invoice-sheet__notes">
+      <p class="invoice-sheet__notes-title">Thank you for your business.</p>
+      <p class="invoice-sheet__muted">Generated {% now "d/m/Y" %} · B2B Business Manager</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var button = document.querySelector('[data-action="print-invoice"]');
+      if (button) button.addEventListener("click", function () { window.print(); });
+    })();
+  </script>
+</body>
+</html>

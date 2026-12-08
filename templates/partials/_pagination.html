@@ -1,0 +1,40 @@
+{% comment %}
+Component: .pagination (02 §4.2)
+Context vars:
+  page_obj     — Django Page object (has paginator, number, has_previous…)
+  querystring  — optional extra query params without "?" ("q=eid&status=OPEN")
+  load_more_url — optional mobile "Load more" URL; defaults to next page
+Desktop = numbered links; mobile = one "Load more" button (CSS swap).
+Example:
+  {% include "partials/_pagination.html" with page_obj=page_obj querystring=qs %}
+{% endcomment %}
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  <div class="pagination__numbers">
+    {% if page_obj.has_previous %}
+      <a class="pagination__link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}" rel="prev">‹ Prev</a>
+    {% endif %}
+    {% for p in page_obj.paginator.page_range %}
+      {% if p == page_obj.number %}
+        <span class="pagination__link is-current" aria-current="page">{{ p }}</span>
+      {% else %}
+        <a class="pagination__link" href="?page={{ p }}{% if querystring %}&amp;{{ querystring }}{% endif %}">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a class="pagination__link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}" rel="next">Next ›</a>
+    {% endif %}
+  </div>
+  <div class="pagination__more">
+    {% if page_obj.has_next %}
+      {% if load_more_url %}
+        <a class="btn btn--secondary" href="{{ load_more_url }}">Load more</a>
+      {% else %}
+        <a class="btn btn--secondary" href="?page={{ page_obj.next_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}">Load more</a>
+      {% endif %}
+    {% else %}
+      <span class="pagination__end">All {{ page_obj.paginator.count }} records shown</span>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

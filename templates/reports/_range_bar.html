@@ -1,0 +1,24 @@
+{% comment %}
+Reports range bar (WP-4.4) — presets + optional granularity + print.
+Context vars: preset_chips, granularity_chips (optional), range_label.
+The `.filters` block is hidden by the global @media print rules; the range
+label sits outside it so a printed report still states its period.
+{% endcomment %}
+<div class="filters" role="group" aria-label="Report period">
+  <div class="filters__chips">
+    {% for chip in preset_chips %}
+      <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>
+    {% endfor %}
+  </div>
+  {% if granularity_chips %}
+    <div class="filters__chips" role="group" aria-label="Bucket size">
+      {% for chip in granularity_chips %}
+        <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="filters__actions">
+    <button type="button" class="btn btn--secondary" data-action="print-report">Print report</button>
+  </div>
+</div>
+<p class="finance-subtitle" data-report-range>{{ range_label }}</p>

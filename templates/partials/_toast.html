@@ -1,0 +1,21 @@
+{% comment %}
+Component: .toast (02 §4.7)
+Context vars:
+  message      — toast text (required)
+  type         — success (default) | error | info
+  action_label, action_url — optional single undo/action link (max 2)
+  toast_id     — optional DOM id
+Auto-dismiss (4s) is wired by WP-0.4 JS; markup is usable without JS.
+Example:
+  {% include "partials/_toast.html" with message="Order received." type="success" %}
+{% endcomment %}
+<div class="toast toast--{{ type|default:'success' }}"
+     {% if toast_id %}id="{{ toast_id }}"{% endif %}
+     role="status" aria-live="polite" data-toast>
+  <span class="toast__dot" aria-hidden="true"></span>
+  <span class="toast__message">{{ message }}</span>
+  {% if action_label and action_url %}
+    <a class="toast__action" href="{{ action_url }}">{{ action_label }}</a>
+  {% endif %}
+  <button type="button" class="toast__close" aria-label="Dismiss" data-toast-close>&times;</button>
+</div>

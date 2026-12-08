@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Supply orders · B2B Business Manager{% endblock %}
+{% block page_class %}page-supplychain{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/supplychain.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'supplychain:order_create' %}">New order</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Supply orders</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="supplychain">
+
+  <header class="sc-head">
+    <div>
+      <p class="sc-head__eyebrow">Supply chain</p>
+      <h1 class="sc-head__title">Supply orders</h1>
+      <p class="sc-head__subtitle">
+        {{ total_count }} order{{ total_count|pluralize }} on this track
+        {% if status_filter or region_filter or query %}· filters applied{% endif %}
+      </p>
+    </div>
+    <div class="sc-head__actions">
+      <a class="btn btn--secondary" href="{% url 'supplychain:supplier_list' %}">Suppliers</a>
+      <a class="btn btn--primary" href="{% url 'supplychain:order_create' %}">New order</a>
+    </div>
+  </header>
+
+  <nav class="sc-tabs" aria-label="Order tracks">
+    {% for item in tabs %}
+      <a class="sc-tab{% if tab == item.key %} is-active{% endif %}"
+         href="{{ item.url }}"
+         {% if tab == item.key %}aria-current="page"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
+  </nav>
+
+  <form class="sc-filters" method="get" action="{% url 'supplychain:order_list' %}">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="field sc-filter">
+      <label class="field__label" for="order-q">Reference</label>
+      <input class="field__input" id="order-q" type="search" name="q"
+             value="{{ query }}" placeholder="e.g. IMP-2026-014">
+    </div>
+    <div class="field sc-filter">
+      <label class="field__label" for="order-status">Status</label>
+      <select class="field__input" id="order-status" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field sc-filter">
+      <label class="field__label" for="order-region">Region</label>
+      <select class="field__input" id="order-region" name="region">
+        <option value="">All regions</option>
+        {% for region in regions %}
+          <option value="{{ region }}"{% if region_filter == region %} selected{% endif %}>{{ region }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sc-filter__actions">
+      <button type="submit" class="btn btn--secondary">Apply filters</button>
+      {% if query or status_filter or region_filter %}
+        <a class="btn btn--ghost" href="{% url 'supplychain:order_list' %}?tab={{ tab }}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Supply orders, 25 per page</caption>
+        <thead>
+          <tr>
+            <th scope="col">Reference</th>
+            <th scope="col">Supplier</th>
+            <th scope="col">Region</th>
+            <th scope="col">Expected</th>
+            <th scope="col" class="table__th--num">Amount</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td data-label="Reference" class="table__cell--primary">
+                <a class="sc-link" href="{% url 'supplychain:order_detail' order.pk %}">{{ order.reference }}</a>
+                <span class="sc-meta-line">{{ order.line_count }} line{{ order.line_count|pluralize }}</span>
+              </td>
+              <td data-label="Supplier">{{ order.supplier.name }}</td>
+              <td data-label="Region">{{ order.region|default:"—" }}</td>
+              <td data-label="Expected">{{ order.expected_date|dmy|default:"—" }}</td>
+              <td data-label="Amount" class="table__cell--num sc-amount">{{ order.amount|taka }}</td>
+              <td data-label="Status">{% include "partials/_badge.html" with value=order.status %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% include "partials/_empty.html" with title=empty_title message=empty_message action_label=empty_action_label action_url=empty_action_url %}
+  {% endif %}
+
+</div>
+{% endblock %}

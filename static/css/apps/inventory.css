@@ -1,0 +1,342 @@
+/* ==========================================================================
+   inventory.css — feature styles for the stock screens (M1/M2/M3)
+   Tokens only: every colour/space/radius below comes from app.css (02 §3).
+   Load order: app.css -> components.css -> this file.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Shared page header
+   -------------------------------------------------------------------------- */
+.inventory { display: grid; gap: var(--s-4); }
+
+.inv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.inv-head__eyebrow {
+  margin: 0 0 var(--s-1);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.inv-head__title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-lg);
+  line-height: var(--lh-snug);
+}
+.inv-head__subtitle {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-600);
+}
+.inv-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.inv-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+.inv-link:hover { text-decoration: underline; }
+
+/* --------------------------------------------------------------------------
+   Filter form — the chip row itself comes from components.css (.filters)
+   -------------------------------------------------------------------------- */
+.inv-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.inv-filters__field { margin-bottom: 0; }
+.inv-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+@media (min-width: 768px) {
+  .inv-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Stock list table additions (row emphasis lives in components.css; this is
+   the feature-scoped amber left border from 02 §3.3)
+   -------------------------------------------------------------------------- */
+.inventory .table tr.is-low-stock {
+  box-shadow: inset var(--bar-w) 0 0 var(--badge-amber-ink);
+}
+.inv-table__sku {
+  display: block;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-regular);
+}
+.inv-qty {
+  font-family: var(--font-num);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.inv-qty__reorder {
+  display: block;
+  color: var(--ink-600);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Stock detail
+   -------------------------------------------------------------------------- */
+.inv-detail { display: grid; gap: var(--s-4); }
+.inv-detail__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-4);
+}
+.inv-detail__main,
+.inv-detail__side {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+.inv-card {
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.inv-card__title {
+  margin: 0 0 var(--s-3);
+  color: var(--ink-900);
+  font-size: var(--text-md);
+}
+
+.inv-meta {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.inv-meta__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+.inv-meta__row:last-child { border-bottom: 0; padding-bottom: 0; }
+.inv-meta__label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+}
+.inv-meta__value {
+  margin: 0;
+  color: var(--ink-900);
+  font-weight: var(--fw-semibold);
+  text-align: right;
+}
+
+.inv-delta {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+}
+.inv-delta--in { color: var(--success); }
+.inv-delta--out { color: var(--danger); }
+
+.inv-form { max-width: 100%; }
+.inv-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.inv-note,
+.inv-empty-note {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 1024px) {
+  .inv-detail__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Needs-import list (M4) — bulk order bar + row checkboxes
+   -------------------------------------------------------------------------- */
+.inv-needs,
+.inv-movements { display: grid; gap: var(--s-4); }
+
+.inv-needs__form { display: grid; gap: var(--s-3); }
+
+.inv-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.inv-bulk__hint {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.inv-bulk__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.inv-check {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.inv-filters__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-3);
+}
+@media (min-width: 768px) {
+  .inv-filters__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Printable stock report (print sheet) — 02 §2.10 / §4.2
+   -------------------------------------------------------------------------- */
+.inv-report { display: grid; gap: var(--s-5); }
+.inv-report__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.inv-report__summary-item {
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.inv-report__summary-label {
+  display: block;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+}
+.inv-report__summary-value {
+  display: block;
+  color: var(--ink-900);
+  font-family: var(--font-num);
+  font-size: var(--text-xl);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-tight);
+}
+.inv-report__location { display: grid; gap: var(--s-2); }
+.inv-report__location-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.inv-report__location-title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-md);
+}
+.inv-report__totals {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.inv-report__low {
+  color: var(--warning-ink);
+  font-weight: var(--fw-semibold);
+}
+.inv-report__grand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-900);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  body.page-inventory-report { background: var(--surface); }
+
+  .app-topbar,
+  .app-sidebar,
+  .app-drawer-backdrop,
+  .bottom-nav,
+  .topbar__actions,
+  .breadcrumbs,
+  .toast-stack,
+  .filters,
+  .pagination,
+  .save-bar,
+  .sticky-save { display: none; }
+
+  .app-main {
+    margin-left: 0;
+    padding: 0;
+  }
+  .app-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  .inv-head__actions { display: none; }
+  .inv-report { gap: var(--s-4); }
+  .inv-report__summary-item,
+  .inv-report__grand { box-shadow: none; }
+  .inv-report__location { break-inside: avoid; }
+  .inv-report__location + .inv-report__location { page-break-before: always; break-before: page; }
+  .table-wrap { overflow: visible; box-shadow: none; }
+  .table tr { break-inside: avoid; }
+}

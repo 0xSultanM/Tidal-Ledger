@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Sales &amp; inventory report · B2B Business Manager{% endblock %}
+{% block page_class %}page-reports-sales{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/finance.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--ghost" href="{% url 'core:reports_hub' %}">All reports</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'core:reports_hub' %}">Reports</a>
+    <span aria-hidden="true">/</span>
+    <span>Sales &amp; inventory</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page" data-report="sales">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Sales &amp; inventory report</h1>
+      <p class="finance-subtitle">
+        Stock units and indicative value by status, invoiced sales per period,
+        a rolling twelve-month trend and the stage funnel for the selected range.
+      </p>
+    </div>
+  </header>
+
+  {% include "reports/_range_bar.html" %}
+
+  <div class="finance-summary">
+    {% include "partials/_stat_card.html" with label="Units on hand" value=stock_units %}
+    {% include "partials/_stat_card.html" with label="Indicative stock value" value=stock_value|taka %}
+    {% include "partials/_stat_card.html" with label="Sales (excl. tax)" value=sales_totals.sales|taka %}
+    {% include "partials/_stat_card.html" with label="Invoices" value=sales_totals.count %}
+  </div>
+
+  <section class="finance-card" data-report-table="inventory">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Stock by status</h2>
+        <p class="finance-card__meta">Units and indicative value at the most recent sold price</p>
+      </div>
+      <a class="btn btn--ghost" data-report-export="inventory" href="{{ export_urls.inventory }}">Export selected CSV</a>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Stock units and indicative value by status</caption>
+        <thead>
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col" class="table__th--num">Products</th>
+            <th scope="col" class="table__th--num">Units</th>
+            <th scope="col" class="table__th--num">Indicative value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in stock_rows %}
+            <tr>
+              <td data-label="Status" class="table__cell--primary">{% include "partials/_badge.html" with value=row.status %}</td>
+              <td data-label="Products" class="table__cell--num">{{ row.items }}</td>
+              <td data-label="Units" class="table__cell--num">{{ row.units }}</td>
+              <td data-label="Indicative value" class="table__cell--num">{{ row.value|taka }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" data-label="Total">Total</th>
+            <td data-label="Products" class="table__cell--num"></td>
+            <td data-label="Units" class="table__cell--num">{{ stock_units }}</td>
+            <td data-label="Indicative value" class="table__cell--num">{{ stock_value|taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="finance-card" data-report-table="sales">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Sales by period</h2>
+        <p class="finance-card__meta">{{ granularity|capfirst }} buckets · {{ range_label }}</p>
+      </div>
+      <a class="btn btn--ghost" data-report-export="sales" href="{{ export_urls.sales }}">Export selected CSV</a>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Invoiced sales, tax and total per period</caption>
+        <thead>
+          <tr>
+            <th scope="col">Period</th>
+            <th scope="col" class="table__th--num">Invoices</th>
+            <th scope="col" class="table__th--num">Sales</th>
+            <th scope="col" class="table__th--num">Tax</th>
+            <th scope="col" class="table__th--num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in sales_rows %}
+            <tr>
+              <td data-label="Period" class="table__cell--primary">{{ row.period }}</td>
+              <td data-label="Invoices" class="table__cell--num">{{ row.invoices }}</td>
+              <td data-label="Sales" class="table__cell--num">{{ row.sales|taka }}</td>
+              <td data-label="Tax" class="table__cell--num">{{ row.tax|taka }}</td>
+              <td data-label="Total" class="table__cell--num">{{ row.total|taka }}</td>
+            </tr>
+          {% empty %}
+            <tr class="table__empty-row">
+              <td colspan="5" data-label="Period"><span class="table__empty">No invoiced sales in this range.</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" data-label="Total">Total</th>
+            <td data-label="Invoices" class="table__cell--num">{{ sales_totals.count }}</td>
+            <td data-label="Sales" class="table__cell--num">{{ sales_totals.sales|taka }}</td>
+            <td data-label="Tax" class="table__cell--num">{{ sales_totals.tax|taka }}</td>
+            <td data-label="Total" class="table__cell--num">{{ sales_totals.total|taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="finance-card" id="trend" data-report-table="trend">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Twelve-month sales trend</h2>
+        <p class="finance-card__meta">Rolling 12 months ending {{ date_end|dmy }}</p>
+      </div>
+      <a class="btn btn--ghost" data-report-export="trend" href="{{ export_urls.trend }}">Export selected CSV</a>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Monthly sales for the last twelve months</caption>
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col" class="table__th--num">Invoices</th>
+            <th scope="col" class="table__th--num">Sales</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in trend_rows %}
+            <tr>
+              <td data-label="Month" class="table__cell--primary">{{ row.period }}</td>
+              <td data-label="Invoices" class="table__cell--num">{{ row.invoices }}</td>
+              <td data-label="Sales" class="table__cell--num">{{ row.sales|taka }}</td>
+            </tr>
+          {% empty %}
+            <tr class="table__empty-row">
+              <td colspan="3" data-label="Month"><span class="table__empty">No sales in the last twelve months.</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" data-label="Total" colspan="2">12-month total</th>
+            <td data-label="Sales" class="table__cell--num">{{ trend_total|taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="finance-card" data-report-table="funnel">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Stage funnel</h2>
+        <p class="finance-card__meta">Opportunities closing in this range</p>
+      </div>
+      <a class="btn btn--ghost" data-report-export="funnel" href="{{ export_urls.funnel }}">Export selected CSV</a>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Deal count and value per pipeline stage</caption>
+        <thead>
+          <tr>
+            <th scope="col">Stage</th>
+            <th scope="col" class="table__th--num">Deals</th>
+            <th scope="col" class="table__th--num">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in funnel_rows %}
+            <tr>
+              <td data-label="Stage" class="table__cell--primary">{% include "partials/_badge.html" with value=row.stage %}</td>
+              <td data-label="Deals" class="table__cell--num">{{ row.count }}</td>
+              <td data-label="Value" class="table__cell--num">{{ row.amount|taka }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" data-label="Total" colspan="2">Pipeline value</th>
+            <td data-label="Value" class="table__cell--num">{{ funnel_total|taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll('[data-action="print-report"]').forEach(function (button) {
+      button.addEventListener('click', function () { window.print(); });
+    });
+  })();
+</script>
+{% endblock %}

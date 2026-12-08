@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}New ticket · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'support:ticket_list' %}">Back to inbox</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'support:ticket_list' %}">Tickets</a>
+    <span aria-hidden="true">/</span>
+    <span>New ticket</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="support-page support-form-page">
+
+  <header class="support-head">
+    <div>
+      <p class="support-head__eyebrow">Support</p>
+      <h1 class="support-head__title">New ticket</h1>
+      <p class="support-head__subtitle">Log a call or message on behalf of a customer.</p>
+    </div>
+  </header>
+
+  <form class="support-panel support-form" method="post" action="{% url 'support:ticket_create' %}">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    {% include "partials/_field.html" with field=form.customer %}
+    {% include "partials/_field.html" with field=form.title %}
+    {% include "partials/_field.html" with field=form.description %}
+
+    <div class="support-form__row">
+      {% include "partials/_field.html" with field=form.source %}
+      {% include "partials/_field.html" with field=form.priority %}
+    </div>
+
+    <div class="support-reply-actions">
+      <button type="submit" class="btn btn--primary">Create ticket</button>
+      <a class="btn btn--ghost" href="{% url 'support:ticket_list' %}">Cancel</a>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

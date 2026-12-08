@@ -1,0 +1,87 @@
+{% extends "sales/_base.html" %}
+{% load ui %}
+
+{% block title %}Loyal customers · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{{ export_url }}">Export segment CSV</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Loyal customers</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="sales">
+
+  <header class="sales-head">
+    <div>
+      <p class="sales-head__eyebrow">Marketing</p>
+      <h1 class="sales-head__title">Loyal customers</h1>
+      <p class="sales-head__subtitle">
+        {{ row_count }} customer{{ row_count|pluralize }} · {{ total_value|taka }} won value
+        {% if area_filter %}· {{ area_filter }}{% endif %}
+      </p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <div class="filters__chips" role="group" aria-label="Area filters">
+      {% for chip in filter_chips %}
+        <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>
+      {% endfor %}
+    </div>
+    <div class="filters__actions">
+      <a class="btn btn--ghost" href="{{ export_url }}">Export segment CSV</a>
+    </div>
+  </div>
+
+  {% if rows %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Loyal customers ranked by won-deal value, highest first</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="table__th--num">Rank</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Area</th>
+            <th scope="col" class="table__th--num">Deals</th>
+            <th scope="col">Tenure</th>
+            <th scope="col" class="table__th--num">Won value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td data-label="Rank" class="table__cell--num loyal-rank">{{ forloop.counter }}</td>
+              <td data-label="Customer" class="table__cell--primary">
+                <a class="loyal-customer" href="{{ row.url }}">{{ row.name }}</a>
+                <span class="loyal-person">{{ row.person }}</span>
+              </td>
+              <td data-label="Area">{{ row.area }}</td>
+              <td data-label="Deals" class="table__cell--num">{{ row.deals }}</td>
+              <td data-label="Tenure" class="loyal-tenure">{{ row.tenure }} yr{{ row.tenure|pluralize }}</td>
+              <td data-label="Won value" class="table__cell--num loyal-value">{{ row.value|taka }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif area_filter %}
+    {% include "partials/_empty.html" with title="No loyal customers in this area" message="Try another area or clear the filter." %}
+  {% else %}
+    {% include "partials/_empty.html" with title="No loyal customers yet" message="A customer becomes loyal after three won deals or ৳50,000 in won-deal value." %}
+  {% endif %}
+
+  <p class="sales-note">
+    Loyalty rule: at least three won deals or ৳50,000 in won-deal value
+    (configurable through <code>LOYALTY_MIN_WON_DEALS</code> and
+    <code>LOYALTY_MIN_VALUE</code>).
+  </p>
+
+</div>
+{% endblock %}

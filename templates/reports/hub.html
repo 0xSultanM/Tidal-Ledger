@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reports · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/finance.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Reports</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page" data-reports-hub>
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Reports</h1>
+      <p class="finance-subtitle">
+        Financial, sales and client-satisfaction reports. Each report takes a
+        date range, prints cleanly and exports the table you are looking at.
+      </p>
+    </div>
+  </header>
+
+  {% if cards %}
+    <div class="grid gap-3">
+      {% for card in cards %}
+        <section class="finance-card" data-report-card="{{ card.key }}">
+          <header class="finance-card__head">
+            <h2 class="finance-card__title">{{ card.title }}</h2>
+          </header>
+          <p class="finance-card__meta">{{ card.description }}</p>
+          <p class="mt-3">
+            <a class="btn btn--primary" href="{{ card.url }}">{{ card.action }}</a>
+          </p>
+        </section>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/_empty.html" with title="No reports for your role" message="Your role has no report screens yet." action_label="Back to dashboard" action_url="/" %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Customers · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}">{% endblock %}
+
+{% block page_actions %}
+  {% if can_view_loyal %}
+    <a class="btn btn--secondary" href="{% url 'sales:loyal_customers' %}">Loyal customers</a>
+  {% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Customers</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="support-page">
+
+  <header class="support-head">
+    <div>
+      <p class="support-head__eyebrow">CRM</p>
+      <h1 class="support-head__title">Customers</h1>
+      <p class="support-head__subtitle">
+        {{ total_count }} customer{{ total_count|pluralize }}
+        {% if area_filter %}in {{ area_filter }}{% endif %}
+      </p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <form class="filters__search" method="get" action="{% url 'support:customer_list' %}" role="search">
+      <label class="filters__search-label" for="customer-q">Search</label>
+      <input class="filters__search-input" id="customer-q" type="search" name="q" value="{{ query }}" placeholder="Name, company, email, phone or area…">
+      {% if area_filter %}<input type="hidden" name="area" value="{{ area_filter }}">{% endif %}
+      <button type="submit" class="btn btn--secondary filters__search-btn">Search</button>
+    </form>
+
+    <div class="filters__chips" role="group" aria-label="Area filters">
+      {% for chip in filter_chips %}
+        <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="filters__actions">
+      <a class="btn btn--ghost" href="{{ export_url }}">Export CSV</a>
+    </div>
+  </div>
+
+  <form class="support-filters" method="get" action="{% url 'support:customer_list' %}">
+    <input type="hidden" name="q" value="{{ query }}">
+    <div class="field support-filters__field">
+      <label class="field__label" for="customer-area-filter">Area</label>
+      <select class="field__input" id="customer-area-filter" name="area">
+        <option value="">All areas</option>
+        {% for value in areas %}
+          <option value="{{ value }}"{% if area_filter == value %} selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="support-filters__actions">
+      <button type="submit" class="btn btn--secondary">Apply area</button>
+      {% if query or area_filter %}
+        <a class="btn btn--ghost" href="{% url 'support:customer_list' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if customers %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Customers, 20 per page</caption>
+        <thead>
+          <tr>
+            <th scope="col">Customer</th>
+            <th scope="col">Area</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Since</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer in customers %}
+            <tr>
+              <td data-label="Customer" class="table__cell--primary">
+                <a class="support-ticket-link" href="{% url 'support:customer_detail' customer.pk %}">{{ customer.name }}</a>
+                <span class="support-ticket-id">{{ customer.company|default:"—" }}</span>
+              </td>
+              <td data-label="Area">{{ customer.area|default:"—" }}</td>
+              <td data-label="Contact">
+                <span>{{ customer.email }}</span>
+                <span class="support-ticket-id">{{ customer.phone|default:"—" }}</span>
+              </td>
+              <td data-label="Since">{{ customer.since|dmy }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% elif query or area_filter %}
+    {% include "partials/_empty.html" with title="No customers match" message="Try a different search term or clear the area filter." action_label="Clear filters" action_url="/support/customers/" %}
+  {% else %}
+    {% include "partials/_empty.html" with title="No customers yet" message="Customers appear here after the first ticket, deal or invoice is recorded." %}
+  {% endif %}
+
+</div>
+{% endblock %}

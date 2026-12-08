@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log in · B2B Business Manager{% endblock %}
+{% block page_class %}page-login{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/apps/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+  {# Split screen: "Tidal Ledger" plate (docs/design/tidal-ledger.md) + form. #}
+  <div class="auth-shell">
+    <aside class="auth-aside" aria-hidden="true">
+      <img src="{% static 'img/login-banner.jpg' %}"
+           alt="" width="1400" height="1750" fetchpriority="high">
+    </aside>
+
+    <section class="auth-main">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="auth-brand__mark" aria-hidden="true">◆</span>
+          <span class="auth-brand__name">B2B Manager</span>
+          <span class="auth-brand__tag">CRM + ERP</span>
+        </div>
+
+        <h1 class="auth-title" id="login-title">Welcome back</h1>
+        <p class="auth-sub">Sign in with your work email to open your workspace.</p>
+
+        {% if form.errors %}
+          <div class="form-errors" role="alert">
+            <strong>Please fix the errors below.</strong>
+            <ul>
+              {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+              {% for field in form %}
+                {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:auth_login' %}" class="auth-form">
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+          {% include "partials/_field.html" with field=form.email %}
+          {% include "partials/_field.html" with field=form.password %}
+
+          <button class="btn btn--primary w-full" type="submit">Log in</button>
+        </form>
+
+        <p class="auth-foot">Need an account? Ask your administrator.</p>
+      </div>
+    </section>
+  </div>
+{% endblock %}

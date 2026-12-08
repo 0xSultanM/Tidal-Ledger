@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+{% block page_class %}page-stub{% endblock %}
+
+{% block content %}
+  <section aria-labelledby="stub-title">
+    <h1 id="stub-title">{{ page_title }}</h1>
+    {% include "partials/_empty.html" with title="Nothing here yet" message="This module arrives in a later build phase." action_label="Back to dashboard" action_url="/" %}
+  </section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ spec.label }} import complete · B2B Business Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'core:import_type' type_key=spec.key %}">Import {{ spec.label }}</a>
+    <span aria-hidden="true">/</span>
+    <span>Complete</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <section aria-labelledby="done-title">
+    <h1 id="done-title">{{ spec.label }} import complete</h1>
+    <p class="text-muted mt-2">
+      All saved rows were committed in one transaction. Rows with problems
+      were skipped and nothing else was changed.
+    </p>
+
+    <div class="flex flex-wrap gap-3 mt-4">
+      <div class="stat-card">
+        <span class="stat-card__label">Created</span>
+        <span class="stat-card__value">{{ summary.created }}</span>
+        <span class="stat-card__hint">New records</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Updated</span>
+        <span class="stat-card__value">{{ summary.updated }}</span>
+        <span class="stat-card__hint">Matched existing records</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Skipped</span>
+        <span class="stat-card__value">{{ summary.skipped }}</span>
+        <span class="stat-card__hint">Rows with validation errors</span>
+      </div>
+    </div>
+
+    {% if summary.total %}
+      <p class="mt-4">
+        {{ summary.total }} row{{ summary.total|pluralize }} saved for
+        {{ summary.label }}.
+      </p>
+    {% else %}
+      {% include "partials/_empty.html" with title="No rows were changed" message="Every row had a validation problem, so the import was skipped." action_label="Try another file" action_url="/import/"|add:spec.key|add:"/" %}
+    {% endif %}
+
+    <p class="mt-4">
+      <a class="btn btn--primary"
+         href="{% url 'core:import_type' type_key=spec.key %}">
+        Import another file
+      </a>
+      <a class="btn btn--ghost" href="{% url 'dashboard:home_view' %}">
+        Back to dashboard
+      </a>
+    </p>
+  </section>
+{% endblock %}

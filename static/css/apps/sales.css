@@ -1,0 +1,348 @@
+/* ==========================================================================
+   sales.css — feature styles for the sales pipeline (K3/K4, WP-3.2)
+   Tokens only: every colour/space/radius below comes from app.css (02 §3).
+   Load order: app.css -> components.css -> this file.
+   Mobile-first: base rules are the single-column stage list; min-width 768px
+   turns the board into seven columns and hides the mobile list (02 §5).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Page shell + header (matches the other app pages)
+   -------------------------------------------------------------------------- */
+.sales { display: grid; gap: var(--s-4); }
+.sales--pipeline { gap: var(--s-3); }
+.sales--detail { gap: var(--s-4); }
+.sales--narrow { max-width: 760px; }
+
+.sales-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.sales-head__eyebrow {
+  margin: 0 0 var(--s-1);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sales-head__title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-lg);
+  line-height: var(--lh-snug);
+}
+.sales-head__subtitle {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-600);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.sales-head__amount {
+  font-family: var(--font-num);
+  font-weight: var(--fw-bold);
+  font-size: var(--text-md);
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+.sales-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* --------------------------------------------------------------------------
+   Pipeline board / mobile list split
+   Base (mobile): only the selected stage's list is shown; chips above select
+   it. Desktop (>=768px): all seven columns, chips hidden by components.css.
+   -------------------------------------------------------------------------- */
+.pipe-board { display: none; }
+.pipe-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+}
+
+.pipeline__chip--active {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.pipeline__chip--active .pipeline__chip-count {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.pipeline__owner {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 768px) {
+  .pipe-board { display: grid; }
+  .pipe-mobile { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   "Move →" dropdown (details/summary — 02 §4.10: never drag-and-drop)
+   -------------------------------------------------------------------------- */
+.pipe-move {
+  margin-top: var(--s-2);
+  padding-top: var(--s-1);
+  border-top: 1px solid var(--line);
+}
+.pipe-move > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.pipe-move > summary::-webkit-details-marker { display: none; }
+.pipe-move[open] > summary { margin-bottom: var(--s-2); }
+.pipe-move__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.pipe-move__select {
+  flex: 1 1 9rem;
+  min-height: var(--tap);
+  margin: 0;
+}
+.pipe-move__btn { min-height: var(--tap); }
+
+/* --------------------------------------------------------------------------
+   Cards / sections
+   -------------------------------------------------------------------------- */
+.sales-card {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.sales-card__title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: var(--fw-semibold);
+}
+
+.sales-note {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+.sales-form { gap: var(--s-3); }
+.sales-form__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-3);
+}
+.sales-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.sales-move,
+.sales-follow { display: grid; gap: var(--s-2); }
+
+@media (min-width: 768px) {
+  .sales-form__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   Detail layout + facts
+   -------------------------------------------------------------------------- */
+.sales-detail__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-4);
+}
+.sales-detail__main,
+.sales-detail__side {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  .sales-detail__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+.sales-facts {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.sales-facts__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+.sales-facts__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.sales-facts__label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.sales-facts__value {
+  margin: 0;
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
+}
+.sales-facts__value--num {
+  font-family: var(--font-num);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.sales-facts__value.is-overdue {
+  color: var(--danger);
+  font-weight: var(--fw-semibold);
+}
+
+@media (min-width: 768px) {
+  .sales-facts__row {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Stage stepper
+   -------------------------------------------------------------------------- */
+.pipe-stepper {
+  display: flex;
+  gap: var(--s-1);
+  margin: 0;
+  padding: var(--s-1) 0;
+  list-style: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.pipe-stepper__step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.pipe-stepper__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--ink-600);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+}
+.pipe-stepper__label { line-height: var(--lh-tight); }
+.pipe-stepper__step.is-done {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.pipe-stepper__step.is-done .pipe-stepper__num {
+  background: var(--surface);
+  color: var(--accent);
+}
+.pipe-stepper__step.is-current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+  font-weight: var(--fw-semibold);
+}
+.pipe-stepper__step.is-current .pipe-stepper__num {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Activity log
+   -------------------------------------------------------------------------- */
+.sales-activity {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sales-activity__item {
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent-line);
+  border-radius: var(--r-sm);
+}
+.sales-activity__text {
+  margin: 0;
+  color: var(--ink-900);
+  font-weight: var(--fw-semibold);
+}
+.sales-activity__meta {
+  margin: 2px 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Loyal customer segment (K2, WP-3.6)
+   -------------------------------------------------------------------------- */
+.loyal-customer {
+  color: var(--ink-900);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+.loyal-customer:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.loyal-person {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.loyal-rank {
+  color: var(--ink-600);
+  font-variant-numeric: tabular-nums;
+}
+.loyal-tenure {
+  white-space: nowrap;
+}
+.loyal-value {
+  font-family: var(--font-num);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

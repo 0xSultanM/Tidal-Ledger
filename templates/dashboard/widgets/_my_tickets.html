@@ -1,0 +1,28 @@
+{% load ui %}
+{% comment %}Customer §7.3 — my tickets with status badges, linking to the portal thread.{% endcomment %}
+<section class="dash-card" data-widget="my-tickets">
+  <header class="dash-card__head">
+    <div>
+      <h2 class="dash-card__title">My tickets</h2>
+      <p class="dash-card__meta">{{ open_count }} open · {{ resolved_count }} resolved</p>
+    </div>
+    <a class="dash-card__link" href="{% url 'support:my_tickets' %}">View all →</a>
+  </header>
+  {% if tickets %}
+    <ul class="dash-list">
+      {% for ticket in tickets %}
+        <li>
+          <a class="dash-list__row" href="{% url 'support:portal_ticket_detail' ticket.pk %}">
+            <span class="dash-list__main">
+              <span class="dash-list__title">{{ ticket.title }}</span>
+              <span class="dash-list__sub">#{{ ticket.pk }} · updated {{ ticket.updated_at|date:"d/m/Y H:i" }}</span>
+            </span>
+            {% include "partials/_badge.html" with value=ticket.status %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "partials/_empty.html" with title="No tickets yet" message="Need help with an order? Open a request and our team will reply." action_label="Create a ticket" action_url="/c/tickets/new/" %}
+  {% endif %}
+</section>

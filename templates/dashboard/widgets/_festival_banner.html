@@ -1,0 +1,23 @@
+{% load ui %}
+{% comment %}Marketing §7.1 — next-festival countdown banner → prefilled builder.{% endcomment %}
+{% if festival %}
+  <section class="festival-banner" data-widget="festival-banner">
+    <p class="dashboard__eyebrow">Next festival</p>
+    <h2 class="festival-banner__title">
+      {{ festival.name }} {% if festival.days_until %}<span class="festival-banner__count">in {{ festival.days_until }} day{{ festival.days_until|pluralize }}</span>{% else %}<span class="festival-banner__count">is today</span>{% endif %}
+      <span class="dash-card__meta">· {{ festival.date|dmy }}</span>
+    </h2>
+    <p class="dash-list__sub">Schedule an offer while the audience is planning — the builder opens prefilled.</p>
+    <div class="dashboard__actions mt-2">
+      <a class="btn btn--primary" href="{% url 'automation:festival_suggest_campaign' %}?festival={{ festival.pk }}">Create campaign</a>
+      <a class="btn btn--secondary" href="{% url 'automation:festival_list' %}">Festival calendar</a>
+    </div>
+  </section>
+{% else %}
+  <section class="festival-banner" data-widget="festival-banner">
+    <p class="dashboard__eyebrow">Next festival</p>
+    <h2 class="festival-banner__title">No upcoming festivals on file</h2>
+    <p class="dash-list__sub">Add dates to the calendar so campaigns can be scheduled ahead.</p>
+    <a class="btn btn--primary mt-2" href="{% url 'automation:festival_list' %}">Open calendar</a>
+  </section>
+{% endif %}

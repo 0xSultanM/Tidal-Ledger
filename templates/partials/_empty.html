@@ -1,0 +1,26 @@
+{% comment %}
+Component: .empty-state (02 §4.6)
+Context vars:
+  title       — one-line cause, e.g. "No open tickets" (required)
+  message     — optional supporting sentence
+  action_label, action_url — optional primary action
+  secondary_label, secondary_url — optional text link
+Example:
+  {% include "partials/_empty.html" with title="No campaigns yet" message="Schedule your first Eid campaign." action_label="New campaign" action_url="/automation/campaigns/new/" %}
+{% endcomment %}
+<div class="empty-state">
+  <span class="empty-state__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12h4l2 3h6l2-3h4"></path>
+      <path d="M5 5h14l2 7v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"></path>
+    </svg>
+  </span>
+  <h3 class="empty-state__title">{{ title }}</h3>
+  {% if message %}<p class="empty-state__message">{{ message }}</p>{% endif %}
+  {% if action_label and action_url %}
+    <a class="btn btn--primary empty-state__action" href="{{ action_url }}">{{ action_label }}</a>
+  {% endif %}
+  {% if secondary_label and secondary_url %}
+    <a class="empty-state__link" href="{{ secondary_url }}">{{ secondary_label }}</a>
+  {% endif %}
+</div>

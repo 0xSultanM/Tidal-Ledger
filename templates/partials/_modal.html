@@ -1,0 +1,36 @@
+{% comment %}
+Component: .modal (desktop) / .sheet (mobile) — 02 §4.8
+Context vars:
+  modal_id      — DOM id (required)
+  title         — dialog heading (required)
+  body          — plain-text body copy (optional)
+  confirm_label — submit button text (default "Confirm")
+  cancel_label  — cancel button text (default "Cancel")
+  form_action   — POST target; when set the body is wrapped in a <form>
+  danger        — truthy for destructive confirms (red primary button)
+  static_demo   — render the panel inline for the styleguide (no overlay)
+Focus trap, Esc close and body scroll lock are added by WP-0.4 JS.
+No native browser dialogs: this markup is the replacement.
+Example:
+  {% include "partials/_modal.html" with modal_id="delete-stock-7" title="Delete item?" body="This cannot be undone." form_action=delete_url danger=True %}
+{% endcomment %}
+<div class="modal{% if static_demo %} modal--static{% endif %}" id="{{ modal_id }}"{% if not static_demo %} hidden{% endif %} data-modal>
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="{{ modal_id }}-title">
+    <div class="modal__handle" aria-hidden="true"></div>
+    <header class="modal__head">
+      <h2 class="modal__title" id="{{ modal_id }}-title">{{ title }}</h2>
+      <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
+    </header>
+    {% if form_action %}<form method="post" action="{{ form_action }}">{% csrf_token %}{% endif %}
+      <div class="modal__body">
+        {% if body %}<p>{{ body }}</p>{% endif %}
+        {% if slot_template %}{% include slot_template %}{% endif %}
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="btn btn--ghost" data-modal-close>{{ cancel_label|default:"Cancel" }}</button>
+        <button type="submit" class="btn {% if danger %}btn--danger{% else %}btn--primary{% endif %}">{{ confirm_label|default:"Confirm" }}</button>
+      </footer>
+    {% if form_action %}</form>{% endif %}
+  </div>
+</div>

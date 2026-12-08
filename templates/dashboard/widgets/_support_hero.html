@@ -1,0 +1,31 @@
+{% load ui %}
+{% comment %}
+Support §7.1 — open-ticket hero + oldest-unanswered card.  The oldest card is
+one click from the thread (02 §2.3) and the whole hero is server-rendered, so
+it survives with JavaScript disabled.
+{% endcomment %}
+<section class="dash-card support-hero" data-widget="support-hero">
+  <div class="support-hero__stat">
+    <p class="dashboard__eyebrow">Open tickets</p>
+    <p class="support-hero__count">{{ summary.open_tickets }}</p>
+    <p class="dash-list__sub">{{ summary.pending_customer }} waiting on the customer</p>
+    <a class="btn btn--primary mt-2" href="{% url 'support:ticket_list' %}?status=OPEN">Open queue</a>
+  </div>
+
+  <div class="support-hero__oldest">
+    <p class="dashboard__eyebrow">Oldest unanswered</p>
+    {% if oldest %}
+      <a class="support-hero__thread" href="{% url 'support:ticket_detail' oldest.pk %}">
+        <span class="dash-list__title">{{ oldest.title }}</span>
+        <span class="dash-list__sub">{{ oldest.customer.name }} · #{{ oldest.pk }} · waiting {{ oldest_age }}</span>
+        <span class="dash-card__link">Open thread →</span>
+      </a>
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state__title">Inbox is clear ✓</h3>
+        <p class="empty-state__message">Every open ticket already has a first reply.</p>
+        <a class="btn btn--secondary empty-state__action" href="{% url 'support:ticket_list' %}?status=OPEN">Open inbox</a>
+      </div>
+    {% endif %}
+  </div>
+</section>

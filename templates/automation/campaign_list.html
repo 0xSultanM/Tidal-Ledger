@@ -1,0 +1,174 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}Campaigns · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'automation:campaign_create' %}">New campaign</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Campaigns</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-page">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Marketing</p>
+      <h1 class="automation-head__title">Campaigns</h1>
+      <p class="automation-head__subtitle">
+        {{ total_count }} campaign{{ total_count|pluralize }} in this view.
+        “Send now” queues a background job — one click, no waiting.
+      </p>
+    </div>
+    <div class="automation-head__actions">
+      <a class="btn btn--secondary" href="{% url 'automation:campaign_create' %}">Build a campaign</a>
+    </div>
+  </header>
+
+  <div class="automation-counts" aria-label="Campaign status counts">
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ counts.total }}</span>
+      <span class="automation-counts__label">Total</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ counts.draft }}</span>
+      <span class="automation-counts__label">Draft</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ counts.scheduled }}</span>
+      <span class="automation-counts__label">Scheduled</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ counts.queued }}</span>
+      <span class="automation-counts__label">Queued</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ counts.sent }}</span>
+      <span class="automation-counts__label">Sent</span>
+    </span>
+  </div>
+
+  <form class="automation-filters" method="get" action="{% url 'automation:campaign_list' %}" role="search">
+    <div class="field automation-filters__field">
+      <label class="field__label" for="campaign-search">Campaign name</label>
+      <input class="field__input" id="campaign-search" type="search" name="q" value="{{ query }}" placeholder="Search campaigns…">
+    </div>
+    <div class="field automation-filters__field">
+      <label class="field__label" for="campaign-channel-filter">Channel</label>
+      <select class="field__input" id="campaign-channel-filter" name="channel">
+        <option value="">All channels</option>
+        {% for value, label in channel_options %}
+          <option value="{{ value }}"{% if channel_selected == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field automation-filters__field">
+      <label class="field__label" for="campaign-status-filter">Status</label>
+      <select class="field__input" id="campaign-status-filter" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_options %}
+          <option value="{{ value }}"{% if status_selected == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="automation-filters__actions">
+      <button type="submit" class="btn btn--secondary">Apply</button>
+      {% if has_filters %}
+        <a class="btn btn--ghost" href="{% url 'automation:campaign_list' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if campaigns %}
+    <div class="table-wrap">
+      <table class="table automation-table">
+        <caption class="sr-only">Campaigns, newest first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Campaign</th>
+            <th scope="col">Channel</th>
+            <th scope="col">Status</th>
+            <th scope="col">Scheduled</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for campaign in campaigns %}
+            <tr>
+              <td data-label="Campaign" class="table__cell--primary">
+                <a class="automation-campaign-link" href="{% if campaign.status == 'DRAFT' or campaign.status == 'SCHEDULED' %}{% url 'automation:campaign_edit' campaign.pk %}{% else %}{% url 'automation:campaign_list' %}{% endif %}">{{ campaign.name }}</a>
+                <span class="automation-campaign-meta">
+                  {{ campaign.get_channel_display }} · created {{ campaign.created_at|dmy }}
+                  {% if campaign.festival %} · {{ campaign.festival.name }}{% endif %}
+                </span>
+                {% if campaign.recent_jobs %}
+                  <details class="campaign-jobs" id="campaign-jobs-{{ campaign.pk }}">
+                    <summary class="campaign-jobs__summary">{{ campaign.job_count }} job{{ campaign.job_count|pluralize }}</summary>
+                    <ul class="campaign-jobs__list">
+                      {% for job in campaign.recent_jobs|slice:":5" %}
+                        <li class="campaign-jobs__item">
+                          {% include "partials/_badge.html" with value=job.status %}
+                          <span class="campaign-jobs__meta">{{ job.kind }} · {{ job.created_at|dmy }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </details>
+                {% else %}
+                  <span class="automation-campaign-meta">No jobs yet</span>
+                {% endif %}
+              </td>
+              <td data-label="Channel">{{ campaign.get_channel_display }}</td>
+              <td data-label="Status">{% include "partials/_badge.html" with value=campaign.status %}</td>
+              <td data-label="Scheduled">
+                {% if campaign.scheduled_at %}
+                  <span class="automation-schedule__time">{{ campaign.scheduled_at|dmy }} · {{ campaign.scheduled_at|time:"H:i" }}</span>
+                {% else %}
+                  <span class="text-muted">Not set</span>
+                {% endif %}
+              </td>
+              <td data-label="Actions">
+                <div class="automation-row-actions">
+                  {% if campaign.status in sendable_statuses %}                    
+                    <form class="automation-send-form" method="post" action="{% url 'automation:campaign_queue' campaign.pk %}">
+                      {% csrf_token %}
+                      {# Works without JS (plain POST); JS intercepts to open the confirm modal. #}
+                      <button type="submit" class="btn btn--secondary"
+                              data-modal-open="{{ campaign.modal_id }}"
+                              data-recipient-count="{{ campaign.audience_count }}">Send now</button>
+                    </form>
+                    <a class="btn btn--ghost" href="{% url 'automation:campaign_edit' campaign.pk %}">Edit</a>
+                  {% elif campaign.status == "QUEUED" %}
+                    <span class="text-muted">Queued — worker will send</span>
+                  {% else %}
+                    <span class="text-muted">Sent</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {# Confirm modals carry the exact recipient count from resolve_recipients. #}
+    {% for campaign in campaigns %}
+      {% if campaign.status in sendable_statuses %}
+        {% url 'automation:campaign_queue' campaign.pk as queue_url %}
+        {% include "partials/_modal.html" with modal_id=campaign.modal_id title="Send now?" body=campaign.queue_message confirm_label="Send now" form_action=queue_url %}
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    {% if has_filters %}
+      {% include "partials/_empty.html" with title="No campaigns match" message="Try a different name, channel or status." %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No campaigns yet" message="Build your first audience and schedule an email or SMS." action_label="New campaign" action_url="/automation/campaigns/new/" %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

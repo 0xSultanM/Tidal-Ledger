@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Stock report · B2B Business Manager{% endblock %}
+{% block page_class %}page-inventory-report{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/inventory.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'inventory:stock_list' %}">Back to stock list</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'inventory:stock_list' %}">Inventory</a>
+    <span aria-hidden="true">/</span>
+    <span>Stock report</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="inventory inv-report">
+
+  <header class="inv-head">
+    <div>
+      <p class="inv-head__eyebrow">Inventory report</p>
+      <h1 class="inv-head__title">Stock by location</h1>
+      <p class="inv-head__subtitle">
+        Generated {% now "d/m/Y" %} · {{ total_items }} product{{ total_items|pluralize }}
+        · {{ total_quantity }} unit{{ total_quantity|pluralize }} on hand
+        {% if total_low %}· {{ total_low }} low-stock item{{ total_low|pluralize }}{% endif %}
+      </p>
+    </div>
+    <div class="inv-head__actions">
+      <button type="button" class="btn btn--primary" data-action="print-report">Print report</button>
+    </div>
+  </header>
+
+  <div class="inv-report__summary" role="group" aria-label="Report totals">
+    <div class="inv-report__summary-item">
+      <span class="inv-report__summary-label">Products</span>
+      <span class="inv-report__summary-value">{{ total_items }}</span>
+    </div>
+    <div class="inv-report__summary-item">
+      <span class="inv-report__summary-label">Units on hand</span>
+      <span class="inv-report__summary-value">{{ total_quantity }}</span>
+    </div>
+    <div class="inv-report__summary-item">
+      <span class="inv-report__summary-label">Low stock</span>
+      <span class="inv-report__summary-value">{{ total_low }}</span>
+    </div>
+  </div>
+
+  {% if location_groups %}
+    {% for group in location_groups %}
+      <section class="inv-report__location" aria-labelledby="location-{{ forloop.counter }}">
+        <div class="inv-report__location-head">
+          <h2 class="inv-report__location-title" id="location-{{ forloop.counter }}">{{ group.location }}</h2>
+          <p class="inv-report__totals">
+            {{ group.item_count }} product{{ group.item_count|pluralize }}
+            · {{ group.total_quantity }} unit{{ group.total_quantity|pluralize }}
+            {% if group.low_count %}· <span class="inv-report__low">{{ group.low_count }} low</span>{% endif %}
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="sr-only">Stock in {{ group.location }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">SKU</th>
+                <th scope="col" class="table__th--num">Quantity</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in group.items %}
+                <tr{% if item.status == "LOW_STOCK" %} class="is-low-stock"{% endif %}>
+                  <td data-label="Product" class="table__cell--primary">{{ item.name }}</td>
+                  <td data-label="SKU">{{ item.sku }}</td>
+                  <td data-label="Quantity" class="table__cell--num">
+                    {{ item.quantity }}
+                    <span class="inv-qty__reorder">reorder at {{ item.reorder_level }}</span>
+                  </td>
+                  <td data-label="Status">{% include "partials/_badge.html" with value=item.status %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endfor %}
+
+    <footer class="inv-report__grand">
+      <span>Grand total</span>
+      <span>{{ total_items }} products · {{ total_quantity }} units</span>
+    </footer>
+  {% else %}
+    {% include "partials/_empty.html" with title="No stock to report" message="Add products and their locations to generate this report." action_label="Back to stock list" action_url="/inventory/" %}
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll('[data-action="print-report"]').forEach(function (button) {
+      button.addEventListener('click', function () { window.print(); });
+    });
+  })();
+</script>
+{% endblock %}

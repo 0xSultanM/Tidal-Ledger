@@ -1,0 +1,33 @@
+{% load ui %}
+{% comment %}
+One pipeline card, shared by the desktop kanban and the mobile stage list.
+Context: card (dict from sales.views_pipeline._card) + stage_choices.
+Stage moves are the "Move →" <details> dropdown — never drag-and-drop
+(02 §4.10); the form posts to opportunity_stage and PRG-redirects with a toast.
+{% endcomment %}
+<article class="pipeline__card{% if card.overdue %} pipeline__card--overdue is-overdue{% endif %}">
+  <h4 class="pipeline__card-title">
+    <a href="{{ card.url }}">{{ card.title }}</a>
+  </h4>
+  <p class="pipeline__customer">{{ card.customer }}</p>
+  <p class="pipeline__amount">{{ card.amount|taka }}</p>
+  <p class="pipeline__date{% if card.overdue %} pipeline__date--overdue{% endif %}">
+    Close {{ card.close_date|dmy }}{% if card.overdue %} · Overdue{% endif %}
+  </p>
+  {% if card.owner %}<p class="pipeline__owner">Owner: {{ card.owner }}</p>{% endif %}
+
+  <details class="pipe-move">
+    <summary class="pipeline__move">Move →</summary>
+    <form class="pipe-move__form" method="post" action="{% url 'sales:opportunity_stage' card.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <select class="field__input pipe-move__select" name="stage"
+              aria-label="Move {{ card.title }} to stage">
+        {% for value, label in stage_choices %}
+          {% if value != card.stage %}<option value="{{ value }}">{{ label }}</option>{% endif %}
+        {% endfor %}
+      </select>
+      <button class="btn btn--secondary pipe-move__btn" type="submit">Move</button>
+    </form>
+  </details>
+</article>

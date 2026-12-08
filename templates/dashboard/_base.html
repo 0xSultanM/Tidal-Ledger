@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Shared dashboard shell (WP-1.6).  Child templates fill ``primary_action`` and
+``dashboard_content``; the role label, subtitle and alert badge live here so
+all five layouts share one header contract.
+{% endcomment %}
+
+{% block title %}{{ page_title }} · B2B Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="dashboard" data-dashboard-role="{{ current_role }}" data-dashboard-layout="{% block layout_id %}base{% endblock %}">
+    <header class="dashboard__intro">
+      <div>
+        <p class="dashboard__eyebrow">{{ role_label }}</p>
+        <h1 class="dashboard__title">Welcome, {{ user.get_short_name }}</h1>
+        <p class="dashboard__subtitle">{{ dashboard_subtitle }}</p>
+      </div>
+      <div class="dashboard__intro-actions">
+        {% if not is_customer %}
+          <span class="dashboard__poll" data-poll="{% url 'dashboard:poll_badges' %}" data-poll-target="#poll-count"
+                title="Open tickets + low stock">
+            <span class="badge badge--amber">
+              <span class="badge__dot" aria-hidden="true"></span>
+              <span class="badge__label">Alerts</span>
+            </span>
+            <span class="dashboard__poll-count" id="poll-count">{{ poll_count }}</span>
+          </span>
+        {% endif %}
+        {% block primary_action %}{% endblock %}
+      </div>
+    </header>
+
+    {% block dashboard_content %}{% endblock %}
+  </div>
+{% endblock %}

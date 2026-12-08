@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Stock list · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/inventory.css' %}">{% endblock %}
+
+{% block page_actions %}
+  {% if current_role == "MANAGER" %}
+    <a class="btn btn--primary" href="{% url 'inventory:stock_create' %}">New product</a>
+  {% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Inventory</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="inventory">
+
+  <header class="inv-head">
+    <div>
+      <p class="inv-head__eyebrow">Inventory</p>
+      <h1 class="inv-head__title">Stock</h1>
+      <p class="inv-head__subtitle">
+        {{ total_count }} product{{ total_count|pluralize }} tracked
+        {% if filters_count %}· {{ filters_count }} filter{{ filters_count|pluralize }} applied{% endif %}
+      </p>
+    </div>
+    <div class="inv-head__actions">
+      <a class="btn btn--secondary" href="{% url 'inventory:stock_report' %}">Stock report</a>
+      {% if current_role == "MANAGER" %}
+        <a class="btn btn--primary" href="{% url 'inventory:stock_create' %}">New product</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% include "partials/_filters.html" with q=query filters=filter_chips filters_count=filters_count export_url=export_url placeholder="Search by product name or SKU…" %}
+
+  <form class="inv-filters" method="get" action="{% url 'inventory:stock_list' %}">
+    <input type="hidden" name="q" value="{{ query }}">
+    <div class="field inv-filters__field">
+      <label class="field__label" for="filter-status">Status</label>
+      <select class="field__input" id="filter-status" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field inv-filters__field">
+      <label class="field__label" for="filter-location">Location</label>
+      <input class="field__input" id="filter-location" type="search" name="location"
+             value="{{ location_filter }}" placeholder="e.g. Dhaka">
+    </div>
+    <div class="field inv-filters__field">
+      <label class="field__label" for="filter-source">Supplier</label>
+      <select class="field__input" id="filter-source" name="source">
+        <option value="">All suppliers</option>
+        <option value="import"{% if source_filter == "import" %} selected{% endif %}>Imports · international</option>
+        <option value="local"{% if source_filter == "local" %} selected{% endif %}>Local vendors</option>
+      </select>
+    </div>
+    <div class="inv-filters__actions">
+      <button type="submit" class="btn btn--secondary">Apply filters</button>
+      {% if filters_count %}
+        <a class="btn btn--ghost" href="{% url 'inventory:stock_list' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if items %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Stock items, 25 per page</caption>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="table__th--num">Quantity</th>
+            <th scope="col">Location</th>
+            <th scope="col">Supplier</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr{% if item.status == "LOW_STOCK" %} class="is-low-stock"{% endif %} data-status="{{ item.status }}">
+              <td data-label="Product" class="table__cell--primary">
+                <a class="inv-link" href="{% url 'inventory:stock_detail' item.pk %}">{{ item.name }}</a>
+                <span class="inv-table__sku">{{ item.sku }}</span>
+              </td>
+              <td data-label="Quantity" class="table__cell--num">
+                <span class="inv-qty">{{ item.quantity }}</span>
+                <span class="inv-qty__reorder">reorder at {{ item.reorder_level }}</span>
+              </td>
+              <td data-label="Location">{{ item.location|default:"—" }}</td>
+              <td data-label="Supplier">
+                {% if item.supplier %}
+                  <a class="inv-link" href="{% url 'supplychain:supplier_list' %}">{{ item.supplier.name }}</a>
+                  <span class="inv-table__sku">{{ item.supplier.get_kind_display }}</span>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td data-label="Status">{% include "partials/_badge.html" with value=item.status %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% include "partials/_empty.html" with title=empty_title message=empty_message action_label=empty_action_label action_url=empty_action_url %}
+  {% endif %}
+
+</div>
+{% endblock %}

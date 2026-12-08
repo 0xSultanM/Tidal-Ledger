@@ -1,0 +1,294 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'automation:campaign_list' %}">Campaigns</a>
+    <span aria-hidden="true">/</span>
+    <span>{% if is_edit %}Edit{% else %}New{% endif %}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-builder">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Campaign builder</p>
+      <h1 class="automation-head__title">{% if is_edit %}Edit “{{ campaign.name }}”{% else %}New campaign{% endif %}</h1>
+      <p class="automation-head__subtitle">
+        Four steps on one page. The audience preview is live — save a draft or
+        schedule it for later.
+      </p>
+    </div>
+    {% if is_edit %}
+      <div class="automation-head__actions">
+        {% include "partials/_badge.html" with value=campaign.status %}
+      </div>
+    {% endif %}
+  </header>
+
+  <form class="campaign-scheduler campaign-scheduler__form"
+        id="campaign-form"
+        method="post"
+        action=""
+        data-sample-name="{{ sample_name }}"
+        data-sample-company="{{ sample_company }}"
+        novalidate>
+    {% csrf_token %}
+    {% if festival_id %}<input type="hidden" name="festival" value="{{ festival_id }}">{% endif %}
+
+    {% if festival %}
+      <p class="field__help" data-festival-prefill>
+        Prefilled from {{ festival.name }} ({{ festival.date|dmy }}) — subject,
+        greeting and a send date seven days earlier. Adjust anything before
+        saving.
+      </p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">
+        <strong>Could not save this campaign.</strong>
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <header class="campaign-scheduler__head">
+      <div>
+        <h2 class="campaign-scheduler__title">{{ page_title }}</h2>
+        <p class="campaign-scheduler__meta">Audience → Channel → Message → Schedule</p>
+      </div>
+      <ol class="campaign-scheduler__steps" aria-label="Campaign steps">
+        <li class="is-active"><span class="campaign-scheduler__num">1</span>Audience</li>
+        <li><span class="campaign-scheduler__num">2</span>Channel</li>
+        <li><span class="campaign-scheduler__num">3</span>Message</li>
+        <li><span class="campaign-scheduler__num">4</span>Schedule</li>
+      </ol>
+    </header>
+
+    <div class="campaign-scheduler__grid">
+      <section class="campaign-scheduler__card" aria-labelledby="step-audience">
+        <h3 class="campaign-scheduler__card-title" id="step-audience">
+          <span class="campaign-scheduler__num">1</span>Audience
+        </h3>
+
+        {% include "partials/_field.html" with field=form.name %}
+        {% include "partials/_field.html" with field=form.loyal %}
+        {% include "partials/_field.html" with field=form.area %}
+        {% include "partials/_field.html" with field=form.stage %}
+
+        <div class="campaign-audience"
+             data-segment-preview
+             data-preview-url="{% url 'automation:segment_preview' %}">
+          <p class="campaign-audience__count">
+            <strong data-segment-count>{{ audience_count }}</strong>
+            recipient{{ audience_count|pluralize }} match
+            <span class="campaign-audience__label">{{ audience_label }}</span>
+          </p>
+          <p class="campaign-audience__sample" data-segment-sample>
+            {% if sample_recipients %}
+              e.g. {% for customer in sample_recipients %}{{ customer.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            {% else %}
+              No customers match this segment yet.
+            {% endif %}
+          </p>
+        </div>
+      </section>
+
+      <section class="campaign-scheduler__card" aria-labelledby="step-channel">
+        <h3 class="campaign-scheduler__card-title" id="step-channel">
+          <span class="campaign-scheduler__num">2</span>Channel
+        </h3>
+        <fieldset class="field campaign-channel">
+          <legend class="field__label">{{ form.channel.label }}</legend>
+          <div class="campaign-channel__options">
+            {% for radio in form.channel %}
+              <label class="campaign-channel__option">
+                {{ radio.tag }}
+                <span class="campaign-channel__label">{{ radio.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% if form.channel.help_text %}<p class="field__help">{{ form.channel.help_text }}</p>{% endif %}
+          {% if form.channel.errors %}<p class="field__error" role="alert">{{ form.channel.errors.0 }}</p>{% endif %}
+        </fieldset>
+      </section>
+
+      <section class="campaign-scheduler__card campaign-scheduler__card--wide" aria-labelledby="step-message">
+        <h3 class="campaign-scheduler__card-title" id="step-message">
+          <span class="campaign-scheduler__num">3</span>Message
+        </h3>
+
+        {% include "partials/_field.html" with field=form.subject %}
+        {% include "partials/_field.html" with field=form.body_template %}
+
+        <div class="campaign-preview">
+          <span class="campaign-preview__label" data-preview-subject>
+            Preview{% if preview_subject %} · {{ preview_subject }}{% endif %}
+          </span>
+          <p class="campaign-preview__body" data-message-preview>{{ preview_body }}</p>
+        </div>
+
+        <div class="campaign-sms" data-sms-box>
+          <span class="campaign-sms__count" data-sms-count>{{ sms_length }}/160 characters</span>
+          <span class="campaign-sms__segments" data-sms-segments>{{ sms_segments }} segment{{ sms_segments|pluralize }}</span>
+        </div>
+        <p class="field__help">
+          Use <code>{name}</code> and <code>{company}</code>; they are replaced
+          per recipient when the worker sends.
+        </p>
+      </section>
+
+      <section class="campaign-scheduler__card campaign-scheduler__card--wide" aria-labelledby="step-schedule">
+        <h3 class="campaign-scheduler__card-title" id="step-schedule">
+          <span class="campaign-scheduler__num">4</span>Schedule
+        </h3>
+
+        {% include "partials/_field.html" with field=form.scheduled_at %}
+
+        <div class="campaign-schedule__chips">
+          <span class="campaign-scheduler__label">Quick picks</span>
+          <button type="button" class="chip" data-quick="tomorrow-10">Tomorrow 10 AM</button>
+          <button type="button" class="chip" data-quick="friday-14">Friday after Jummah 2 PM</button>
+        </div>
+        <p class="field__help">
+          A scheduled campaign stays editable until someone clicks “Send now”.
+        </p>
+      </section>
+    </div>
+
+    <footer class="campaign-actions">
+      <button type="submit" class="btn btn--primary" name="action" value="draft">Save draft</button>
+      <button type="submit" class="btn btn--secondary" name="action" value="schedule">Save &amp; schedule</button>
+      <a class="btn btn--ghost" href="{% url 'automation:campaign_list' %}">Cancel</a>
+    </footer>
+  </form>
+
+  {% if is_edit %}
+    {% if campaign.status == "DRAFT" or campaign.status == "SCHEDULED" %}
+      <section class="automation-send-panel" aria-labelledby="send-now-title">
+        <div>
+          <h2 class="automation-send-panel__title" id="send-now-title">Send now</h2>
+          <p class="automation-send-panel__hint">
+            Snapshot the {{ audience_count }} matching recipient{{ audience_count|pluralize }}
+            into a background job immediately.
+          </p>
+        </div>
+        <form method="post" action="{% url 'automation:campaign_queue' campaign.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--primary"
+                  data-modal-open="{{ queue_modal_id }}"
+                  data-recipient-count="{{ audience_count }}">Send now</button>
+        </form>
+      </section>
+
+      {% url 'automation:campaign_queue' campaign.pk as queue_url %}
+      {% include "partials/_modal.html" with modal_id=queue_modal_id title="Send now?" body=queue_message confirm_label="Send now" form_action=queue_url %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var form = document.getElementById("campaign-form");
+  if (!form) { return; }
+
+  var body = document.getElementById("id_body_template");
+  var counter = form.querySelector("[data-sms-count]");
+  var segments = form.querySelector("[data-sms-segments]");
+  var preview = form.querySelector("[data-message-preview]");
+  var sampleName = form.getAttribute("data-sample-name") || "Nusrat";
+  var sampleCompany = form.getAttribute("data-sample-company") || "Nusrat Enterprise";
+
+  function updateMessage() {
+    var text = body && body.value ? body.value : "";
+    var length = text.length;
+    var count = length === 0 ? 0 : Math.ceil(length / 160);
+    if (counter) { counter.textContent = length + "/160 characters"; }
+    if (segments) {
+      segments.textContent = count + " segment" + (count === 1 ? "" : "s");
+    }
+    if (preview) {
+      var rendered = text.replace(/\{name\}/g, sampleName).replace(/\{company\}/g, sampleCompany);
+      preview.textContent = rendered || "Your message preview appears here.";
+    }
+  }
+  if (body) { body.addEventListener("input", updateMessage); }
+  updateMessage();
+
+  /* Quick schedule chips — local browser time, no server round trip. */
+  var schedule = document.getElementById("id_scheduled_at");
+  function pad(value) { return String(value).padStart(2, "0"); }
+  function localValue(date) {
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) +
+      "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+  }
+  form.querySelectorAll("[data-quick]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!schedule) { return; }
+      var now = new Date();
+      var target = new Date(now.getTime());
+      if (button.getAttribute("data-quick") === "tomorrow-10") {
+        target.setDate(target.getDate() + 1);
+        target.setHours(10, 0, 0, 0);
+      } else {
+        var delta = (5 - target.getDay() + 7) % 7;
+        if (delta === 0 && (now.getHours() > 14 || (now.getHours() === 14 && now.getMinutes() > 0))) {
+          delta = 7;
+        }
+        target.setDate(target.getDate() + delta);
+        target.setHours(14, 0, 0, 0);
+      }
+      schedule.value = localValue(target);
+      schedule.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+
+  /* Live audience preview — count only, same resolver as the queue. */
+  var box = form.querySelector("[data-segment-preview]");
+  if (!box) { return; }
+  var previewUrl = box.getAttribute("data-preview-url");
+  var countNode = box.querySelector("[data-segment-count]");
+  var sampleNode = box.querySelector("[data-segment-sample]");
+  var loyal = document.getElementById("id_loyal");
+  var area = document.getElementById("id_area");
+  var stage = document.getElementById("id_stage");
+  var timer = null;
+
+  function refreshAudience() {
+    var params = new URLSearchParams();
+    if (loyal && loyal.checked) { params.set("loyal", "1"); }
+    if (area && area.value) { params.set("area", area.value); }
+    if (stage && stage.value) { params.set("stage", stage.value); }
+    fetch(previewUrl + "?" + params.toString(), {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    }).then(function (response) {
+      if (!response.ok) { throw new Error("HTTP " + response.status); }
+      return response.json();
+    }).then(function (data) {
+      if (countNode) { countNode.textContent = data.count; }
+      if (sampleNode) {
+        var names = (data.recipients || []).map(function (row) { return row.name; });
+        sampleNode.textContent = names.length ? "e.g. " + names.join(", ") : "No customers match this segment yet.";
+      }
+    }).catch(function () { /* keep the server-rendered count */ });
+  }
+  function queueRefresh() {
+    clearTimeout(timer);
+    timer = setTimeout(refreshAudience, 200);
+  }
+  [loyal, area, stage].forEach(function (field) {
+    if (field) { field.addEventListener("change", queueRefresh); }
+  });
+})();
+</script>
+{% endblock %}

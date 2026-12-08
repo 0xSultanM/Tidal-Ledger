@@ -1,0 +1,50 @@
+{% extends "sales/_base.html" %}
+
+{% block title %}New deal · B2B Business Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'sales:pipeline' %}">Sales pipeline</a>
+    <span aria-hidden="true">/</span>
+    <span>New deal</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="sales sales--narrow">
+  <header class="sales-head">
+    <div>
+      <p class="sales-head__eyebrow">Sales pipeline</p>
+      <h1 class="sales-head__title">New deal</h1>
+      <p class="sales-head__subtitle">
+        Leads start at New lead; move them along the pipeline from the card menu.
+      </p>
+    </div>
+  </header>
+
+  <form class="sales-card sales-form" method="post" action="" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">
+        <strong>Could not save this deal.</strong>
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="sales-form__grid">
+      {% include "partials/_field.html" with field=form.customer %}
+      {% include "partials/_field.html" with field=form.title %}
+      {% include "partials/_field.html" with field=form.amount %}
+      {% include "partials/_field.html" with field=form.stage %}
+      {% include "partials/_field.html" with field=form.expected_close_date %}
+    </div>
+
+    <div class="sales-form__actions">
+      <button type="submit" class="btn btn--primary">Add deal</button>
+      <a class="btn btn--ghost" href="{% url 'sales:pipeline' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

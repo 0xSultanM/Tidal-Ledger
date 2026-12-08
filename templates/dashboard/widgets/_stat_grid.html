@@ -1,0 +1,10 @@
+{% comment %}
+Ranked stat-card grid (02 §5/§7): 2-up on mobile, 4-up from 768px.
+Context: ``stat_cards`` — list of dicts with label/value/url and optional
+hint/delta/delta_dir.
+{% endcomment %}
+<div class="stat-grid" data-widget="stat-grid">
+  {% for card in stat_cards %}
+    {% include "partials/_stat_card.html" with label=card.label value=card.value hint=card.hint url=card.url delta=card.delta delta_dir=card.delta_dir %}
+  {% endfor %}
+</div>

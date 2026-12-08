@@ -1,0 +1,22 @@
+{% comment %}
+Mobile bottom navigation (<768px, 02 §2.1/§4.12): exactly five 44px+ slots —
+four role-filtered primary destinations from core.nav.ROLE_BOTTOM_NAV plus
+"More", which opens the full sidebar drawer (WP-0.4 JS handles the toggle;
+without JS the button is inert but never hides content).
+{% endcomment %}
+<nav class="bottom-nav" aria-label="Quick navigation">
+  {% for item in bottom_nav %}
+    <a class="bottom-nav__item{% if request.resolver_match.view_name == item.url_name %} is-active{% endif %}"
+       href="{% url item.url_name %}" data-slot="{{ forloop.counter }}"
+       {% if request.resolver_match.view_name == item.url_name %}aria-current="page"{% endif %}>
+      <svg class="nav__icon" aria-hidden="true" focusable="false"><use href="#i-{{ item.icon|default:'grid' }}"></use></svg>
+      <span>{{ item.label }}</span>
+    </a>
+  {% endfor %}
+  <button class="bottom-nav__item bottom-nav__more" type="button"
+          data-action="nav-open" data-slot="5"
+          aria-controls="app-sidebar" aria-expanded="false">
+    <svg class="nav__icon" aria-hidden="true" focusable="false"><use href="#i-more"></use></svg>
+    <span>More</span>
+  </button>
+</nav>

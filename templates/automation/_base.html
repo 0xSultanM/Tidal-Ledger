@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% comment %}
+Shared automation shell (WP-3.7). Loads the app stylesheet only here so
+campaign styles never leak into support/sales pages.
+{% endcomment %}
+
+{% block page_class %}app-automation{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/automation.css' %}">{% endblock %}

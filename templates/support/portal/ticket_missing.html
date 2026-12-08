@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ticket not found · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'support:portal_home' %}">Customer portal</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'support:my_tickets' %}">My tickets</a>
+    <span aria-hidden="true">/</span>
+    <span>Not found</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+{% url 'support:my_tickets' as my_tickets_url %}
+<div class="support-page">
+  {% include "partials/_empty.html" with title="Ticket not found" message=detail action_label="Back to my tickets" action_url=my_tickets_url %}
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "sales/_base.html" %}
+{% load ui %}
+
+{% block title %}Sales pipeline · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'sales:opportunity_create' %}">New deal</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Sales pipeline</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="sales sales--pipeline">
+
+  <header class="sales-head">
+    <div>
+      <p class="sales-head__eyebrow">Marketing</p>
+      <h1 class="sales-head__title">Sales pipeline</h1>
+      <p class="sales-head__subtitle">
+        {{ deal_count }} deal{{ deal_count|pluralize }} ·
+        {{ open_value|taka }} open value
+      </p>
+    </div>
+    <div class="sales-head__actions">
+      <a class="btn btn--primary" href="{% url 'sales:opportunity_create' %}">New deal</a>
+    </div>
+  </header>
+
+  {% comment %}
+  Stage chips — mobile navigation for the single-column list below. They also
+  give the stage counts on desktop (progressive, no JS).
+  {% endcomment %}
+  <nav class="pipeline__chips" aria-label="Pipeline stages">
+    {% for stage in stage_columns %}
+      <a class="pipeline__chip{% if stage.key == selected_stage %} pipeline__chip--active{% endif %}"
+         href="?stage={{ stage.key }}"
+         {% if stage.key == selected_stage %}aria-current="true"{% endif %}>
+        {{ stage.label }}
+        <span class="pipeline__chip-count">{{ stage.count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  {% if has_deals %}
+    {# Desktop: all seven columns, horizontally scrollable (02 §4.10). #}
+    <div class="pipeline__board pipe-board">
+      {% for stage in stage_columns %}
+        <section class="pipeline__column" id="stage-{{ stage.key }}"
+                 aria-labelledby="stage-title-{{ stage.key }}">
+          <header class="pipeline__head">
+            <h2 class="pipeline__title" id="stage-title-{{ stage.key }}">{{ stage.label }}</h2>
+            <span class="pipeline__count">{{ stage.count }}</span>
+            <span class="pipeline__total">{{ stage.total|taka }}</span>
+          </header>
+          <div class="pipeline__cards">
+            {% for card in stage.cards %}
+              {% include "sales/_deal_card.html" with card=card stage_choices=stage_choices %}
+            {% empty %}
+              <p class="pipeline__empty">No deals in this stage.</p>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+
+    {# Mobile: one stage at a time, chosen by the chips above. #}
+    <section class="pipe-mobile" aria-labelledby="mobile-stage-title">
+      <header class="pipeline__head">
+        <h2 class="pipeline__title" id="mobile-stage-title">
+          {{ selected_column.label }}
+        </h2>
+        <span class="pipeline__count">{{ selected_column.count }}</span>
+        <span class="pipeline__total">{{ selected_column.total|taka }}</span>
+      </header>
+      <div class="pipeline__cards">
+        {% for card in selected_column.cards %}
+          {% include "sales/_deal_card.html" with card=card stage_choices=stage_choices %}
+        {% empty %}
+          <p class="pipeline__empty">No deals in this stage.</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    {% url 'sales:opportunity_create' as new_deal_url %}
+    {% include "partials/_empty.html" with title="No deals in the pipeline" message="Add the first lead to start tracking stages, values and close dates." action_label="New deal" action_url=new_deal_url %}
+  {% endif %}
+
+</div>
+{% endblock %}

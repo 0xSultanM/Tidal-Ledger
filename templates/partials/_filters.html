@@ -1,0 +1,47 @@
+{% comment %}
+Component: .filters — search + chips + filters sheet trigger (02 §4.2/§5)
+Context vars:
+  q              — current search text
+  placeholder    — search placeholder (default "Search…")
+  filters        — list of dicts {"label": "Low stock", "active": True,
+                   "url": "...", "remove_url": "..."} (≤4 chips)
+  filters_count  — applied filter count for the mobile "Filters · N" button
+  export_url     — optional "Export CSV" target
+  form_action    — optional search form target (defaults to current path)
+The mobile "Filters" button opens the native popover `.filters__panel` as a
+bottom sheet (light dismiss / Esc); ≥768px the same panel is always open and
+inline, so there is no desktop sheet and no duplicated chip markup.
+Example:
+  {% include "partials/_filters.html" with q=query filters=filter_chips filters_count=3 export_url=export_url %}
+{% endcomment %}
+<div class="filters">
+  <form class="filters__search" method="get" action="{{ form_action|default:'' }}" role="search">
+    <label class="filters__search-label" for="filters-q">Search</label>
+    <input class="filters__search-input" id="filters-q" type="search" name="q" value="{{ q }}" placeholder="{{ placeholder|default:'Search…' }}">
+    <button type="submit" class="btn btn--secondary filters__search-btn">Search</button>
+  </form>
+
+  <button type="button" class="btn btn--ghost filters__toggle"
+          popovertarget="filters-panel" aria-controls="filters-panel">
+    Filters{% if filters_count %} · {{ filters_count }}{% endif %}
+  </button>
+
+  <div class="filters__panel" id="filters-panel" popover role="dialog" aria-label="Filters">
+    <div class="filters__chips" role="group" aria-label="Filters">
+      {% for chip in filters %}
+        <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url|default:'#' }}">
+          {{ chip.label }}
+          {% if chip.active and chip.remove_url %}<span class="chip__x" aria-label="Remove filter">×</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn--secondary filters__close"
+            popovertarget="filters-panel" popovertargetaction="hide">Done</button>
+  </div>
+
+  <div class="filters__actions">
+    {% if export_url %}
+      <a class="btn btn--ghost" href="{{ export_url }}">Export CSV</a>
+    {% endif %}
+  </div>
+</div>

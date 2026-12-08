@@ -1,0 +1,31 @@
+{% comment %}
+Component: .stat-card (02 §4.1)
+Context vars:
+  label      — small caps label (required)
+  value      — big formatted number, e.g. "৳ 12,500.00" (required)
+  delta      — optional change text, e.g. "+8% MoM"
+  delta_dir  — "up" (default) or "down"; text always accompanies the arrow
+  url        — optional link target; the whole card becomes an <a>
+  hint       — optional 14px helper line under the number
+Example:
+  {% include "partials/_stat_card.html" with label="Stock value" value="৳ 12,500.00" delta="+8% MoM" url="/inventory/" %}
+{% endcomment %}
+{% if url %}
+<a class="stat-card" href="{{ url }}">
+{% else %}
+<div class="stat-card">
+{% endif %}
+  <span class="stat-card__label">{{ label }}</span>
+  <span class="stat-card__value">{{ value }}</span>
+  {% if delta %}
+    <span class="stat-card__delta stat-card__delta--{{ delta_dir|default:'up' }}">
+      <span class="stat-card__arrow" aria-hidden="true">{% if delta_dir == "down" %}▼{% else %}▲{% endif %}</span>
+      {{ delta }}
+    </span>
+  {% endif %}
+  {% if hint %}<span class="stat-card__hint">{{ hint }}</span>{% endif %}
+{% if url %}
+</a>
+{% else %}
+</div>
+{% endif %}

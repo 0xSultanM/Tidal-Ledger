@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py migrate --noinput && DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py collectstatic --noinput",
+  "functions": {
+    "api/index.py": {
+      "runtime": "@vercel/python",
+      "maxDuration": 60,
+      "includeFiles": "{templates,staticfiles,static}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/static/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/api" }
+  ],
+  "crons": [
+    {
+      "path": "/worker/run/",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

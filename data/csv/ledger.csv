@@ -1,0 +1,4 @@
+type,amount,date,description,counterparty,payable,receivable,payroll_run
+SALES_RECEIPT,48500.00,2027-02-03,Payment received against invoice INV-2027-018,Rahman Traders,,,
+PURCHASE_PAYMENT,212000.00,2027-02-08,Payment to Shenzhen Guanghua for IMP-2027-006,Shenzhen Guanghua Electronics Co.,,,
+PAYROLL,318000.00,2027-01-31,January 2027 payroll run,Staff payroll,,,

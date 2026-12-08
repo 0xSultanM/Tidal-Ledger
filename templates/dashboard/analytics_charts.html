@@ -1,0 +1,35 @@
+{% load ui %}
+{% comment %}
+WP-4.2 — chart grid fragment.  Rendered inline on first paint and returned as
+the AJAX body for range chips.  Fixed-height cards, legend bottom (charts.js),
+02 §3.2 series order (charts.js), and an adjacent data table per chart.
+{% endcomment %}
+{% for chart in charts %}
+  <section class="chart-card {{ chart.span }}" data-chart-card="{{ chart.key }}">
+    <header class="chart-card__head">
+      <h3 class="chart-card__title">{{ chart.title }}</h3>
+      <p class="chart-card__subtitle">{{ chart.subtitle }}</p>
+    </header>
+    <div class="chart-card__body">
+      <canvas id="chart-{{ chart.key }}"
+              class="chart-card__canvas"
+              role="img"
+              aria-label="{{ chart.aria }}"
+              data-chart
+              data-chart-type="{{ chart.kind }}"></canvas>
+      <script type="application/json">{{ chart.config_json|safe }}</script>
+      <div class="skeleton skeleton--chart" data-chart-skeleton aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--60"></span>
+        <span class="skeleton__bar skeleton__bar--80"></span>
+        <span class="skeleton__bar skeleton__bar--40"></span>
+      </div>
+      {% if chart.empty %}
+        <p class="chart-card__empty">No data for this range yet.</p>
+      {% endif %}
+    </div>
+    <details class="chart-card__data">
+      <summary>View data table</summary>
+      {% include "partials/_table.html" with columns=chart.columns rows=chart.rows caption=chart.title %}
+    </details>
+  </section>
+{% endfor %}

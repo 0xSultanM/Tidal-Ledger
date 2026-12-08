@@ -1,0 +1,184 @@
+{% extends "finance/_base.html" %}
+{% load static ui %}
+
+{% block title %}New invoice · B2B Manager{% endblock %}
+
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/invoice.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'finance:invoice_list' %}">Invoices</a>
+    <span aria-hidden="true">/</span>
+    <span>New invoice</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">New invoice</h1>
+      <p class="finance-subtitle">
+        Add one or more lines. The subtotal, tax and total update as you type;
+        the invoice is saved as a draft you can review before sending.
+      </p>
+    </div>
+  </header>
+
+  <form class="finance-form" method="post" action="" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors or formset.non_form_errors %}
+      <div class="form-errors" role="alert">
+        <strong>Could not save this invoice.</strong>
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          {% for error in formset.non_form_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <section class="finance-card invoice-card" aria-labelledby="invoice-details-title">
+      <h2 class="invoice-card__title" id="invoice-details-title">Invoice details</h2>
+      <div class="invoice-form__grid">
+        {% include "partials/_field.html" with field=form.customer %}
+        {% include "partials/_field.html" with field=form.issued_on %}
+        {% include "partials/_field.html" with field=form.due_on %}
+        {% include "partials/_field.html" with field=form.tax %}
+      </div>
+    </section>
+
+    <section class="finance-card invoice-card" data-invoice-lines aria-labelledby="invoice-lines-title">
+      <div class="invoice-card__head">
+        <div>
+          <h2 class="invoice-card__title" id="invoice-lines-title">Line items</h2>
+          <p class="invoice-card__hint">
+            Pick a stock item or type a free-text service. Quantity × unit price
+            is the line total.
+          </p>
+        </div>
+      </div>
+
+      {{ formset.management_form }}
+
+      <div class="invoice-formset__rows">
+        {% for line in formset %}
+          <div class="invoice-formset__row" data-invoice-row>
+            {% include "partials/_field.html" with field=line.stock_item %}
+            {% include "partials/_field.html" with field=line.description %}
+            {% include "partials/_field.html" with field=line.quantity %}
+            {% include "partials/_field.html" with field=line.unit_price %}
+            <div class="invoice-formset__cell">
+              <span class="field__label">Line total</span>
+              <span class="invoice-line-total" data-line-total>{{ 0|taka }}</span>
+            </div>
+            <div class="invoice-formset__cell invoice-formset__cell--delete">
+              {% include "partials/_field.html" with field=line.DELETE %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <template data-invoice-empty>
+        <div class="invoice-formset__row" data-invoice-row>
+          {% include "partials/_field.html" with field=formset.empty_form.stock_item %}
+          {% include "partials/_field.html" with field=formset.empty_form.description %}
+          {% include "partials/_field.html" with field=formset.empty_form.quantity %}
+          {% include "partials/_field.html" with field=formset.empty_form.unit_price %}
+          <div class="invoice-formset__cell">
+            <span class="field__label">Line total</span>
+            <span class="invoice-line-total" data-line-total>{{ 0|taka }}</span>
+          </div>
+          <div class="invoice-formset__cell invoice-formset__cell--delete">
+            {% include "partials/_field.html" with field=formset.empty_form.DELETE %}
+          </div>
+        </div>
+      </template>
+
+      <div class="invoice-formset__actions">
+        <button type="button" class="btn btn--ghost" data-action="add-invoice-line">Add line</button>
+      </div>
+    </section>
+
+    <div class="invoice-totals" aria-live="polite">
+      <div class="invoice-totals__row">
+        <span class="invoice-totals__label">Subtotal</span>
+        <span class="invoice-totals__value" id="invoice-live-subtotal">{{ 0|taka }}</span>
+      </div>
+      <div class="invoice-totals__row">
+        <span class="invoice-totals__label">Tax</span>
+        <span class="invoice-totals__value" id="invoice-live-tax">{{ 0|taka }}</span>
+      </div>
+      <div class="invoice-totals__row invoice-totals__row--grand">
+        <span class="invoice-totals__label">Total</span>
+        <span class="invoice-totals__value" id="invoice-live-total">{{ 0|taka }}</span>
+      </div>
+    </div>
+
+    <div class="finance-form__actions">
+      <button type="submit" class="btn btn--primary">Save draft</button>
+      <a class="btn btn--ghost" href="{% url 'finance:invoice_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var formset = document.querySelector("[data-invoice-lines]");
+    if (!formset) return;
+
+    var money = new Intl.NumberFormat("en-BD", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    var totalForms = formset.querySelector('input[name$="-TOTAL_FORMS"]');
+    var emptyTemplate = formset.querySelector("[data-invoice-empty]");
+    var rows = formset.querySelector(".invoice-formset__rows");
+    var subtotalEl = document.getElementById("invoice-live-subtotal");
+    var taxEl = document.getElementById("invoice-live-tax");
+    var totalEl = document.getElementById("invoice-live-total");
+    var taxInput = document.getElementById("id_tax");
+
+    function fmt(value) { return "\u09F3 " + money.format(value || 0); }
+
+    function recalc() {
+      var subtotal = 0;
+      formset.querySelectorAll("[data-invoice-row]").forEach(function (row) {
+        var qtyField = row.querySelector('input[name$="-quantity"]');
+        var priceField = row.querySelector('input[name$="-unit_price"]');
+        var deleteField = row.querySelector('input[name$="-DELETE"]');
+        var qty = (qtyField && parseFloat(qtyField.value)) || 0;
+        var price = (priceField && parseFloat(priceField.value)) || 0;
+        var lineTotal = (deleteField && deleteField.checked) ? 0 : qty * price;
+        var out = row.querySelector("[data-line-total]");
+        if (out) out.textContent = fmt(lineTotal);
+        subtotal += lineTotal;
+      });
+      var tax = (taxInput && parseFloat(taxInput.value)) || 0;
+      if (subtotalEl) subtotalEl.textContent = fmt(subtotal);
+      if (taxEl) taxEl.textContent = fmt(tax);
+      if (totalEl) totalEl.textContent = fmt(subtotal + tax);
+    }
+
+    formset.addEventListener("input", recalc);
+    formset.addEventListener("change", recalc);
+    if (taxInput) taxInput.addEventListener("input", recalc);
+
+    var addButton = formset.querySelector('[data-action="add-invoice-line"]');
+    if (addButton && emptyTemplate && totalForms && rows) {
+      addButton.addEventListener("click", function () {
+        var index = parseInt(totalForms.value, 10) || 0;
+        rows.insertAdjacentHTML(
+          "beforeend",
+          emptyTemplate.innerHTML.replace(/__prefix__/g, String(index))
+        );
+        totalForms.value = String(index + 1);
+        recalc();
+      });
+    }
+
+    recalc();
+  })();
+</script>
+{% endblock %}

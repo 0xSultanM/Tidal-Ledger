@@ -1,0 +1,23 @@
+{% comment %}Customer §7.1 — active offers/campaign cards (text-first) in the portal.{% endcomment %}
+<section id="offers" data-widget="offers">
+  <header class="dash-card__head">
+    <div>
+      <h2 class="dash-card__title">Active offers</h2>
+      <p class="dash-card__meta">Sent to your account</p>
+    </div>
+    <a class="dash-card__link" href="{% url 'support:portal_offers' %}">View all offers →</a>
+  </header>
+  {% if offers %}
+    <div class="offer-grid">
+      {% for offer in offers %}
+        <article class="offer-card">
+          <h3 class="offer-card__title">{{ offer.subject|default:offer.name }}</h3>
+          <p class="dash-list__sub">{{ offer.body_template|striptags|default:"Tap to see the full offer in your inbox."|truncatewords:24 }}</p>
+          <p class="dash-card__meta mt-2">{{ offer.get_channel_display }} · {{ offer.updated_at|date:"d/m/Y" }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/_empty.html" with title="No offers right now" message="Seasonal offers and campaign messages will appear here." %}
+  {% endif %}
+</section>

@@ -1,0 +1,32 @@
+{% extends "dashboard/_base.html" %}
+{% block layout_id %}manager{% endblock %}
+
+{% block primary_action %}
+  <a class="btn btn--primary" href="{% url 'inventory:stock_list' %}">Reorder stock</a>
+{% endblock %}
+
+{% block dashboard_content %}
+  <div class="dash-grid">
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_alert_strip.html" %}
+    </div>
+
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_stat_grid.html" %}
+    </div>
+
+    <div class="dash-span-7">
+      {% include "dashboard/widgets/_supply_monitor.html" %}
+    </div>
+    <div class="dash-span-5">
+      {% include "dashboard/widgets/_aging_chart.html" %}
+    </div>
+
+    <div class="dash-span-8">
+      {% include "dashboard/widgets/_sales_trend.html" %}
+    </div>
+    <div class="dash-span-4">
+      {% include "dashboard/widgets/_team_summary.html" %}
+    </div>
+  </div>
+{% endblock %}

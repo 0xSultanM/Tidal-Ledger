@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}"><link rel="stylesheet" href="{% static 'css/apps/dashboard.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <span>Customer portal</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+{% url 'support:portal_ticket_create' as create_url %}
+{% url 'support:portal_offers' as offers_url %}
+
+<div class="dashboard" data-dashboard-role="CUSTOMER" data-dashboard-layout="customer">
+
+  <header class="dashboard__intro">
+    <div>
+      <p class="dashboard__eyebrow">Customer portal</p>
+      <h1 class="dashboard__title">Welcome, {{ user.get_short_name }}</h1>
+      <p class="dashboard__subtitle">
+        {% if customer %}
+          {{ customer.company|default:customer.name }} · your requests, offers and recent purchases.
+        {% else %}
+          Your requests, offers and recent purchases.
+        {% endif %}
+      </p>
+    </div>
+    <div class="dashboard__intro-actions">
+      <a class="btn btn--primary" href="{{ create_url }}">Need help? Create a ticket</a>
+    </div>
+  </header>
+
+  {% if no_customer %}
+    <div class="alert-strip" role="status">
+      <span>Your login is not linked to a customer record yet. Offers and purchases will appear once an account manager connects it.</span>
+    </div>
+  {% endif %}
+
+  <div class="dash-grid">
+
+    <div class="dash-span-12">
+      <section class="dash-card" id="offers" data-widget="offers">
+        <header class="dash-card__head">
+          <div>
+            <h2 class="dash-card__title">Active offers</h2>
+            <p class="dash-card__meta">
+              {% if customer %}Sent to {{ customer.email }}{% else %}Seasonal offers for your account{% endif %}
+            </p>
+          </div>
+          <a class="dash-card__link" href="{{ offers_url }}">View all →</a>
+        </header>
+        {% if offers %}
+          <div class="offer-grid">
+            {% for offer in offers %}
+              <article class="offer-card">
+                <h3 class="offer-card__title">{{ offer.subject|default:offer.name }}</h3>
+                <p class="dash-list__sub">{{ offer.body_template|default:"Tap to see the full offer in your inbox."|truncatewords:24 }}</p>
+                <p class="dash-card__meta mt-2">{{ offer.get_channel_display }} · {{ offer.updated_at|date:"d/m/Y" }}</p>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          {% include "partials/_empty.html" with title="No offers right now" message="Seasonal offers and campaign messages will appear here." %}
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="dash-span-7">
+      <section class="dash-card" data-widget="my-tickets">
+        <header class="dash-card__head">
+          <div>
+            <h2 class="dash-card__title">My tickets</h2>
+            <p class="dash-card__meta">Your latest requests</p>
+          </div>
+          <a class="dash-card__link" href="{% url 'support:my_tickets' %}">View all →</a>
+        </header>
+        {% if tickets %}
+          <ul class="dash-list">
+            {% for ticket in tickets %}
+              <li>
+                <a class="dash-list__row" href="{% url 'support:portal_ticket_detail' ticket.pk %}">
+                  <span class="dash-list__main">
+                    <span class="dash-list__title">{{ ticket.title }}</span>
+                    <span class="dash-list__sub">#{{ ticket.pk }} · updated {{ ticket.updated_at|date:"d/m/Y H:i" }}</span>
+                  </span>
+                  {% include "partials/_badge.html" with value=ticket.status %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          {% include "partials/_empty.html" with title="No tickets yet" message="Need help with an order? Open a request and our team will reply here." action_label="Create a ticket" action_url=create_url %}
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="dash-span-5">
+      <section class="dash-card" id="purchases" data-widget="purchase-summary">
+        <header class="dash-card__head">
+          <div>
+            <h2 class="dash-card__title">Recent purchases</h2>
+            <p class="dash-card__meta">Invoices and open balances</p>
+          </div>
+        </header>
+        {% if invoices or receivables %}
+          {% if invoices %}
+            <ul class="dash-list">
+              {% for invoice in invoices %}
+                <li class="dash-list__row">
+                  <span class="dash-list__main">
+                    <span class="dash-list__title">{{ invoice.number }}</span>
+                    <span class="dash-list__sub">Issued {{ invoice.issued_on|dmy }} · due {{ invoice.due_on|dmy }}</span>
+                  </span>
+                  <span class="dash-list__value">{{ invoice.total|taka }} {% include "partials/_badge.html" with value=invoice.status %}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if receivables %}
+            <p class="dash-card__meta mt-3">Open balance · {{ outstanding_total|taka }}</p>
+            <ul class="dash-list">
+              {% for receivable in receivables %}
+                <li class="dash-list__row">
+                  <span class="dash-list__main">
+                    <span class="dash-list__title">Balance due {{ receivable.due_date|dmy }}</span>
+                    <span class="dash-list__sub">{{ receivable.amount|taka }}</span>
+                  </span>
+                  {% include "partials/_badge.html" with value=receivable.status %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% else %}
+          {% include "partials/_empty.html" with title="No purchases on file" message="Once an invoice is linked to your account it appears here." %}
+        {% endif %}
+      </section>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

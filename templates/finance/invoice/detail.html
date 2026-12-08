@@ -1,0 +1,129 @@
+{% extends "finance/_base.html" %}
+{% load static ui %}
+
+{% block title %}Invoice {{ invoice.number }} · B2B Manager{% endblock %}
+
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/invoice.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'finance:invoice_list' %}">Invoices</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ invoice.number }}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">
+        {{ invoice.number }}
+        {% include "partials/_badge.html" with value=invoice.status %}
+      </h1>
+      <p class="finance-subtitle">
+        {{ invoice.customer.company|default:invoice.customer.name }} ·
+        issued {{ invoice.issued_on|dmy }} · due {{ invoice.due_on|dmy }}
+      </p>
+    </div>
+    <div class="invoice-actions">
+      <a class="btn btn--secondary" href="{% url 'finance:invoice_print' invoice.pk %}" target="_blank" rel="noopener">Print</a>
+      {% if can_send %}
+        <form class="invoice-action-form" method="post" action="{% url 'finance:invoice_send' invoice.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--primary">Send invoice</button>
+        </form>
+      {% endif %}
+      {% if can_void %}
+        <form class="invoice-action-form" method="post" action="{% url 'finance:invoice_void' invoice.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--danger">Void</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if is_void %}
+    <p class="invoice-banner invoice-banner--void" role="status">
+      This invoice is <strong>void</strong>. It cannot be issued or sent again.
+    </p>
+  {% elif is_paid %}
+    <p class="invoice-banner invoice-banner--paid" role="status">
+      This invoice is <strong>paid</strong>. Sending and voiding are locked.
+    </p>
+  {% endif %}
+
+  <section class="invoice-meta" aria-label="Invoice details">
+    <div class="invoice-meta__item">
+      <span class="invoice-meta__label">Customer</span>
+      <span class="invoice-meta__value">{{ invoice.customer.company|default:invoice.customer.name }}</span>
+    </div>
+    <div class="invoice-meta__item">
+      <span class="invoice-meta__label">Contact</span>
+      <span class="invoice-meta__value">{{ invoice.customer.name }}{% if invoice.customer.phone %} · {{ invoice.customer.phone }}{% endif %}</span>
+    </div>
+    <div class="invoice-meta__item">
+      <span class="invoice-meta__label">Issued</span>
+      <span class="invoice-meta__value">{{ invoice.issued_on|dmy }}</span>
+    </div>
+    <div class="invoice-meta__item">
+      <span class="invoice-meta__label">Due</span>
+      <span class="invoice-meta__value">{{ invoice.due_on|dmy }}</span>
+    </div>
+  </section>
+
+  <div class="table-wrap">
+    <table class="table">
+      <caption class="sr-only">Invoice lines for {{ invoice.number }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Description</th>
+          <th scope="col" class="table__th--num">Qty</th>
+          <th scope="col" class="table__th--num">Unit price</th>
+          <th scope="col" class="table__th--num">Line total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+          <tr>
+            <td data-label="Description" class="table__cell--primary">
+              {{ line.description }}
+              {% if line.stock_item %}<span class="invoice-muted">({{ line.stock_item.sku }})</span>{% endif %}
+            </td>
+            <td data-label="Qty" class="table__cell--num">{{ line.quantity }}</td>
+            <td data-label="Unit price" class="table__cell--num invoice-amount">{{ line.unit_price|taka }}</td>
+            <td data-label="Line total" class="table__cell--num invoice-amount">{{ line.line_total|taka }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="invoice-totals">
+    <div class="invoice-totals__row">
+      <span class="invoice-totals__label">Subtotal</span>
+      <span class="invoice-totals__value">{{ invoice.subtotal|taka }}</span>
+    </div>
+    <div class="invoice-totals__row">
+      <span class="invoice-totals__label">Tax</span>
+      <span class="invoice-totals__value">{{ invoice.tax|taka }}</span>
+    </div>
+    <div class="invoice-totals__row invoice-totals__row--grand">
+      <span class="invoice-totals__label">Total</span>
+      <span class="invoice-totals__value">{{ invoice.total|taka }}</span>
+    </div>
+  </div>
+
+  {% if receivable %}
+    <section class="invoice-banner" aria-label="Linked receivable">
+      <strong>Receivable raised:</strong> {{ receivable.amount|taka }} due
+      {{ receivable.due_date|dmy }} —
+      {% include "partials/_badge.html" with value=receivable.status %}
+    </section>
+  {% endif %}
+
+  <div class="finance-form__actions">
+    <a class="btn btn--ghost" href="{% url 'finance:invoice_list' %}">Back to invoices</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'automation:festival_list' %}">Festival calendar</a>
+    <span aria-hidden="true">/</span>
+    <span>Remove</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-page">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Festival calendar</p>
+      <h1 class="automation-head__title">Remove “{{ event.name }}”?</h1>
+      <p class="automation-head__subtitle">
+        The {{ event.date|dmy }} date disappears from the calendar, the banner
+        and every campaign suggestion. Campaigns already built keep their copy.
+      </p>
+    </div>
+  </header>
+
+  <form method="post">
+    {% csrf_token %}
+    <footer class="campaign-actions">
+      <button type="submit" class="btn btn--primary">Remove festival</button>
+      <a class="btn btn--ghost" href="{% url 'automation:festival_list' %}">Cancel</a>
+    </footer>
+  </form>
+</div>
+{% endblock %}

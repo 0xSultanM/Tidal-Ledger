@@ -1,0 +1,157 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}Automation rules · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'automation:rule_create' %}">New rule</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Automation rules</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-page">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Marketing</p>
+      <h1 class="automation-head__title">Automation rules</h1>
+      <p class="automation-head__subtitle">
+        Nightly rules queue campaigns for festivals and segments. Pause a rule
+        to stop it immediately, or run one now to queue today’s job.
+      </p>
+    </div>
+    <div class="automation-head__actions">
+      <a class="btn btn--secondary" href="{% url 'automation:rule_create' %}">Create a rule</a>
+    </div>
+  </header>
+
+  <div class="automation-counts" aria-label="Rule counts">
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ total_count }}</span>
+      <span class="automation-counts__label">Total rules</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ active_count }}</span>
+      <span class="automation-counts__label">Active</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ paused_count }}</span>
+      <span class="automation-counts__label">Paused</span>
+    </span>
+  </div>
+
+  <form class="automation-filters" method="get" action="{% url 'automation:rule_list' %}" role="search">
+    <div class="field automation-filters__field">
+      <label class="field__label" for="rule-search">Rule or festival</label>
+      <input class="field__input" id="rule-search" type="search" name="q" value="{{ query }}" placeholder="Search rules…">
+    </div>
+    <div class="field automation-filters__field">
+      <label class="field__label" for="rule-type-filter">Type</label>
+      <select class="field__input" id="rule-type-filter" name="type">
+        <option value="">All types</option>
+        {% for value, label in type_options %}
+          <option value="{{ value }}"{% if type_selected == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field automation-filters__field">
+      <label class="field__label" for="rule-status-filter">Status</label>
+      <select class="field__input" id="rule-status-filter" name="status">
+        <option value="">All statuses</option>
+        <option value="active"{% if status_selected == "active" %} selected{% endif %}>Active</option>
+        <option value="paused"{% if status_selected == "paused" %} selected{% endif %}>Paused</option>
+      </select>
+    </div>
+    <div class="automation-filters__actions">
+      <button type="submit" class="btn btn--secondary">Apply</button>
+      {% if has_filters %}
+        <a class="btn btn--ghost" href="{% url 'automation:rule_list' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if rules %}
+    <div class="table-wrap">
+      <table class="table automation-table">
+        <caption class="sr-only">Automation rules</caption>
+        <thead>
+          <tr>
+            <th scope="col">Rule</th>
+            <th scope="col">Type</th>
+            <th scope="col">Trigger</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rule in rules %}
+            <tr>
+              <td data-label="Rule" class="table__cell--primary">
+                <a class="automation-campaign-link" href="{% url 'automation:rule_edit' rule.pk %}">
+                  {{ rule.get_type_display }}
+                </a>
+                <span class="automation-campaign-meta">
+                  {% if rule.rule.subject %}“{{ rule.rule.subject }}”{% else %}No message yet{% endif %}
+                  · created {{ rule.created_at|dmy }}
+                </span>
+              </td>
+              <td data-label="Type">
+                {% include "partials/_badge.html" with value=rule.type %}
+              </td>
+              <td data-label="Trigger">
+                {% if rule.type == "FESTIVAL_OFFER" %}
+                  {{ rule.festival.name|default:"Festival rule" }}
+                  {% if rule.festival %}· {{ rule.festival.date|dmy }}{% endif %}
+                {% elif rule.type == "EMAIL_BLAST" %}
+                  Email segment blast
+                {% elif rule.type == "SMS_BLAST" %}
+                  SMS segment blast
+                {% else %}
+                  Low-stock notify
+                {% endif %}
+                <span class="automation-campaign-meta">
+                  {% if rule.type == "SMS_BLAST" %}SMS{% elif rule.type == "EMAIL_BLAST" %}Email{% else %}{{ rule.rule.channel|default:"Email" }}{% endif %} · nightly
+                </span>
+              </td>
+              <td data-label="Status">
+                <span class="badge {% if rule.is_active %}badge--green{% else %}badge--gray{% endif %}">
+                  <span class="badge__dot" aria-hidden="true"></span>
+                  <span class="badge__label">{% if rule.is_active %}Active{% else %}Paused{% endif %}</span>
+                </span>
+              </td>
+              <td data-label="Actions">
+                <div class="automation-row-actions">
+                  {% if rule.is_active %}
+                    <form class="automation-send-form" method="post" action="{% url 'automation:rule_run' rule.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn--secondary">Run now</button>
+                    </form>
+                  {% endif %}
+                  <form class="automation-send-form" method="post" action="{% url 'automation:rule_toggle' rule.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn--ghost">{% if rule.is_active %}Pause{% else %}Activate{% endif %}</button>
+                  </form>
+                  <a class="btn btn--ghost" href="{% url 'automation:rule_edit' rule.pk %}">Edit</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% url 'automation:rule_create' as create_url %}
+    {% if has_filters %}
+      {% include "partials/_empty.html" with title="No rules match" message="Try a different name, type or status." %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No automation rules yet" message="Create a festival-offer or segment-blast rule and let the nightly pass queue it." action_label="New rule" action_url=create_url %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

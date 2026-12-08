@@ -1,0 +1,151 @@
+{% extends "finance/_base.html" %}
+{% load static ui %}
+
+{% block title %}Payroll · B2B Manager{% endblock %}
+
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/payroll.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'finance:employee_list' %}">Employees</a>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Payroll</h1>
+      <p class="finance-subtitle">
+        This month's payroll at a glance. Run payroll creates one draft per
+        active employee; processing posts a single PAYROLL entry to the ledger.
+      </p>
+    </div>
+    <a class="btn btn--secondary finance-head__action" href="{% url 'finance:employee_list' %}">Employees</a>
+  </header>
+
+  <div class="finance-summary" role="group" aria-label="Payroll totals for {{ stats.month_label }} {{ stats.year }}">
+    {% include "partials/_stat_card.html" with label="Gross · "|add:stats.month_label value=stats.total_gross|taka hint=stats.run_count|stringformat:"%s runs this month" %}
+    {% include "partials/_stat_card.html" with label="Net pay · "|add:stats.month_label value=stats.total_net|taka hint="After deductions" %}
+    {% include "partials/_stat_card.html" with label="Paid runs" value=stats.paid hint="Settled this month" %}
+    {% include "partials/_stat_card.html" with label="Pending runs" value=stats.pending hint="Draft + processed" %}
+  </div>
+
+  <section class="finance-card payroll-run-card" aria-labelledby="run-payroll-title">
+    <header class="finance-card__head">
+      <h2 class="finance-card__title" id="run-payroll-title">Run payroll</h2>
+      <p class="finance-card__meta">
+        Creates a Draft run for every active employee. Employees who already
+        have a run for the chosen month are skipped — never duplicated.
+      </p>
+    </header>
+    <form class="finance-form finance-form--inline payroll-period-form" method="post" action="{% url 'finance:payroll_list' %}" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="run_payroll">
+      {% if run_form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          <ul>
+            {% for error in run_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <div class="finance-form__grid payroll-period-fields">
+        {% include "partials/_field.html" with field=run_form.month %}
+        {% include "partials/_field.html" with field=run_form.year %}
+      </div>
+      <div class="finance-form__actions">
+        <button type="submit" class="btn btn--primary">Run payroll</button>
+        <span class="payroll-hint">Skipped runs are reported after the action.</span>
+      </div>
+    </form>
+  </section>
+
+  <form class="filters" method="get" action="" role="search">
+    <div class="filters__search">
+      <label class="filters__search-label" for="payroll-q">Search runs</label>
+      <input class="filters__search-input" id="payroll-q" type="search" name="q"
+             value="{{ query }}" placeholder="Employee name or designation…">
+    </div>
+    <div class="finance-filter">
+      <label class="finance-filter__label" for="payroll-status">Status</label>
+      <select class="field__input finance-filter__control" id="payroll-status" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filters__actions">
+      <button type="submit" class="btn btn--primary">Apply</button>
+      <a class="btn btn--ghost" href="?">Reset</a>
+    </div>
+  </form>
+
+  {% if runs %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Payroll runs</caption>
+        <thead>
+          <tr>
+            <th scope="col">Employee</th>
+            <th scope="col">Period</th>
+            <th scope="col" class="table__th--num hide-mobile">Gross</th>
+            <th scope="col" class="table__th--num hide-mobile">Deduction</th>
+            <th scope="col" class="table__th--num">Net</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for run in runs %}
+            <tr>
+              <td data-label="Employee" class="table__cell--primary">
+                <span class="payroll-employee__name">{{ run.employee.name }}</span>
+                <span class="payroll-employee__meta">{{ run.employee.designation }}</span>
+              </td>
+              <td data-label="Period" class="payroll-period">{{ run.period_month|stringformat:"02d" }}/{{ run.period_year }}</td>
+              <td data-label="Gross" class="table__cell--num hide-mobile">{{ run.gross|taka }}</td>
+              <td data-label="Deduction" class="table__cell--num hide-mobile">{{ run.deduction|taka }}</td>
+              <td data-label="Net" class="table__cell--num payroll-net">{{ run.net|taka }}</td>
+              <td data-label="Status">
+                {% if run.status == "PROCESSED" %}
+                  <span class="badge badge--teal">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">Processed</span>
+                  </span>
+                {% else %}
+                  {% include "partials/_badge.html" with value=run.status %}
+                {% endif %}
+              </td>
+              <td data-label="Actions">
+                <div class="payroll-run-actions">
+                  {% if run.status == "DRAFT" %}
+                    <form class="payroll-run-actions__form" method="post" action="{% url 'finance:payroll_process' run.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="process">
+                      <button type="submit" class="btn btn--secondary">Process</button>
+                    </form>
+                  {% elif run.status == "PROCESSED" %}
+                    <form class="payroll-run-actions__form" method="post" action="{% url 'finance:payroll_process' run.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="mark_paid">
+                      <button type="submit" class="btn btn--secondary">Mark paid</button>
+                    </form>
+                  {% endif %}
+                  <a class="payroll-run-actions__link" href="/finance/payroll/{{ run.pk }}/payslip/">Payslip</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% if status or query %}
+      {% include "partials/_empty.html" with title="No runs match these filters" message="Try another status or clear the search." action_label="Clear filters" action_url="/finance/payroll/" %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No payroll runs yet" message="Run payroll above to generate this month's drafts for active employees." action_label="Manage employees" action_url="/finance/payroll/employees/" %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

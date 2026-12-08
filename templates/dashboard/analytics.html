@@ -1,0 +1,101 @@
+{% extends "dashboard/_base.html" %}
+{% load static %}
+{% comment %}
+K1 — Marketing analytics dashboard (WP-4.2, 02 §7).  Five chart cards are
+server-rendered for the first paint; the range chips below re-fetch only the
+grid fragment and swap it in (02 §6 skeleton→chart).  Each card keeps a
+``<table>`` fallback inside ``<details>`` for no-JS and screen readers.
+{% endcomment %}
+{% block title %}Marketing analytics · B2B Manager{% endblock %}
+{% block layout_id %}analytics{% endblock %}
+
+{% block primary_action %}
+  <a class="btn btn--primary" href="{% url 'automation:campaign_create' %}">New campaign</a>
+{% endblock %}
+
+{% block dashboard_content %}
+  <div class="analytics">
+    <div class="analytics__head">
+      <nav class="analytics-filters" aria-label="Analytics range" data-analytics-filters>
+        {% for chip in range_chips %}
+          <a class="chip{% if chip.active %} chip--active{% endif %}"
+             href="{{ chip.url }}"
+             data-range="{{ chip.key }}"
+             {% if chip.active %}aria-current="true"{% endif %}>{{ chip.label }}</a>
+        {% endfor %}
+      </nav>
+      <p class="analytics__meta">{{ range_label }} · charts refresh in place</p>
+    </div>
+
+    <div class="analytics-grid" data-analytics-charts>
+      {% include "dashboard/analytics_charts.html" %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/charts.js' %}" defer></script>
+  <script>
+    (function () {
+      "use strict";
+      var grid = document.querySelector("[data-analytics-charts]");
+      var filters = document.querySelector("[data-analytics-filters]");
+      if (!grid || !filters) return;
+
+      var skeletonCard =
+        '<section class="chart-card analytics-span-6">' +
+        '<div class="chart-card__body">' +
+        '<div class="skeleton skeleton--chart" aria-hidden="true">' +
+        '<span class="skeleton__bar skeleton__bar--60"></span>' +
+        '<span class="skeleton__bar skeleton__bar--80"></span>' +
+        '<span class="skeleton__bar skeleton__bar--40"></span>' +
+        "</div></div></section>";
+
+      function showSkeleton() {
+        var markup = "";
+        for (var i = 0; i < 5; i += 1) markup += skeletonCard;
+        grid.innerHTML = markup;
+        grid.setAttribute("aria-busy", "true");
+      }
+
+      function setActive(chip) {
+        Array.prototype.forEach.call(
+          filters.querySelectorAll("[data-range]"),
+          function (node) {
+            var active = node === chip;
+            node.classList.toggle("chip--active", active);
+            if (active) node.setAttribute("aria-current", "true");
+            else node.removeAttribute("aria-current");
+          }
+        );
+      }
+
+      filters.addEventListener("click", function (event) {
+        var chip = event.target.closest("[data-range]");
+        if (!chip) return;
+        event.preventDefault();
+        var target = window.location.pathname + "?range=" +
+          encodeURIComponent(chip.getAttribute("data-range"));
+        setActive(chip);
+        showSkeleton();
+        fetch(target, {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        }).then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        }).then(function (html) {
+          grid.innerHTML = html;
+          grid.removeAttribute("aria-busy");
+          if (window.initCharts) window.initCharts(grid);
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", target);
+          }
+        }).catch(function () {
+          window.location.href = target;
+        });
+      });
+    })();
+  </script>
+{% endblock %}

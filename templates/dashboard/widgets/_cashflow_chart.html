@@ -1,0 +1,44 @@
+{% load ui %}
+{% load static %}
+{% comment %}
+HR §7.3 — monthly cash inflow/outflow. Server-rendered config + skeleton; the
+numbers mirror the server-rendered totals so the page is still readable with
+JavaScript disabled (02 §6 progressive enhancement). ``data-fetch`` swaps in
+the fresh ``html`` fragment from ``/api/dashboard/cashflow.json``.
+{% endcomment %}
+{% if not fragment %}<div data-widget="cashflow-chart" data-fetch="{% url 'dashboard:api_cashflow' %}">{% endif %}
+  <section class="chart-card">
+    <header class="chart-card__head">
+      <h3 class="chart-card__title">Cash inflow / outflow</h3>
+      <p class="chart-card__subtitle">Monthly, last 12 months · net {{ cashflow.totals.net|taka }}</p>
+    </header>
+    <div class="chart-card__body">
+      <canvas id="chart-cashflow" class="chart-card__canvas" role="img"
+              aria-label="Monthly cash inflow, outflow and net for the last 12 months"
+              data-chart data-chart-type="bar"></canvas>
+      <script type="application/json">{{ cashflow.config_json|safe }}</script>
+      <div class="skeleton skeleton--chart" data-chart-skeleton aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--60"></span>
+        <span class="skeleton__bar skeleton__bar--80"></span>
+        <span class="skeleton__bar skeleton__bar--40"></span>
+      </div>
+      <noscript>
+        <ul class="dash-list">
+          <li class="dash-list__row">
+            <span class="dash-list__main">Inflow (12 mo)</span>
+            <span class="dash-list__value">{{ cashflow.totals.inflow|taka }}</span>
+          </li>
+          <li class="dash-list__row">
+            <span class="dash-list__main">Outflow (12 mo)</span>
+            <span class="dash-list__value">{{ cashflow.totals.outflow|taka }}</span>
+          </li>
+          <li class="dash-list__row">
+            <span class="dash-list__main">Net (12 mo)</span>
+            <span class="dash-list__value">{{ cashflow.totals.net|taka }}</span>
+          </li>
+        </ul>
+      </noscript>
+    </div>
+  </section>
+{% if not fragment %}<script src="{% static 'js/charts.js' %}" defer></script>
+</div>{% endif %}

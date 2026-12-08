@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Import {{ spec.label }} · B2B Business Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Import {{ spec.label }}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <section aria-labelledby="import-title">
+    <h1 id="import-title">Import {{ spec.label }} from CSV</h1>
+    <p class="text-muted mt-2">
+      Upload a UTF-8 CSV. Every row is checked before anything is saved, so a
+      bad cell never blocks the rows that are ready.
+    </p>
+
+    {% if unavailable %}
+      {% include "partials/_empty.html" with title="This import arrives in M4" message=unavailable_message action_label="Back to dashboard" action_url="/" %}
+    {% else %}
+
+      {% if file_errors %}
+        <div class="form-errors" role="alert">
+          <strong>Please fix the file and try again.</strong>
+          <ul>
+            {% for error in file_errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data"
+            action="{% url 'core:import_type' type_key=spec.key %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="upload">
+
+        <div class="field">
+          <label class="field__label" for="id_file">
+            CSV file <span class="field__required" aria-hidden="true">*</span>
+          </label>
+          <div class="field__control">
+            <input class="field__input" type="file" name="file" id="id_file"
+                   accept=".csv,text/csv" required>
+          </div>
+          <p class="field__help">
+            Header row required. Maximum {{ max_mb }} MB and {{ max_rows }}
+            data rows. Excel: Save as → CSV UTF-8.
+          </p>
+        </div>
+
+        <button class="btn btn--primary" type="submit">
+          Upload and check rows
+        </button>
+      </form>
+
+      <div class="mt-6">
+        <h2>Expected columns</h2>
+        <p class="text-muted mt-2">{{ spec.description }}</p>
+        <div class="table-wrap">
+          <table class="table">
+            <caption>{{ spec.label }} CSV contract</caption>
+            <thead>
+              <tr>
+                <th scope="col">Column</th>
+                <th scope="col">Required</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for column in columns %}
+                <tr>
+                  <td data-label="Column" class="table__cell--primary">{{ column }}</td>
+                  <td data-label="Required">
+                    {% if column in spec.required_columns %}
+                      Yes
+                    {% else %}
+                      Optional
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {% if cancelled %}
+        <p class="text-muted mt-4">
+          The last preview was discarded; no rows were saved.
+        </p>
+      {% endif %}
+
+      <p class="mt-4">
+        <a class="btn btn--ghost" href="{% url 'dashboard:home_view' %}">
+          Back to dashboard
+        </a>
+      </p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% comment %}
+Component: .pipeline — SalesStage kanban / mobile grouped list (02 §4.10)
+Context vars:
+  stages — list of dicts:
+           {"key": "QUALIFIED", "label": "Qualified", "count": 3,
+            "total": Decimal("125000.00"),
+            "cards": [{"title": "Acme Ltd", "customer": "Rahim",
+                       "amount": Decimal("45000"), "close_date": date,
+                       "overdue": True, "url": "/sales/1/"}]}
+Stage moves are normal links/buttons (no drag-and-drop by design).
+Example:
+  {% include "partials/_pipeline.html" with stages=stage_columns %}
+{% endcomment %}
+{% load ui %}
+<section class="pipeline">
+  <nav class="pipeline__chips" aria-label="Pipeline stages">
+    {% for stage in stages %}
+      <a class="pipeline__chip" href="#stage-{{ stage.key }}">
+        {{ stage.label }}
+        <span class="pipeline__chip-count">{{ stage.count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="pipeline__board">
+    {% for stage in stages %}
+      <section class="pipeline__column" id="stage-{{ stage.key }}">
+        <header class="pipeline__head">
+          <h3 class="pipeline__title">{{ stage.label }}</h3>
+          <span class="pipeline__count">{{ stage.count }}</span>
+          <span class="pipeline__total">{{ stage.total|taka }}</span>
+        </header>
+        <div class="pipeline__cards">
+          {% for card in stage.cards %}
+            <article class="pipeline__card{% if card.overdue %} pipeline__card--overdue{% endif %}">
+              <h4 class="pipeline__card-title">
+                {% if card.url %}<a href="{{ card.url }}">{{ card.title }}</a>{% else %}{{ card.title }}{% endif %}
+              </h4>
+              {% if card.customer %}<p class="pipeline__customer">{{ card.customer }}</p>{% endif %}
+              <p class="pipeline__amount">{{ card.amount|taka }}</p>
+              {% if card.close_date %}
+                <p class="pipeline__date{% if card.overdue %} pipeline__date--overdue{% endif %}">
+                  Close {{ card.close_date|dmy }}{% if card.overdue %} · Overdue{% endif %}
+                </p>
+              {% endif %}
+              {% if card.move_url %}
+                <a class="pipeline__move" href="{{ card.move_url }}">Move →</a>
+              {% endif %}
+            </article>
+          {% empty %}
+            <p class="pipeline__empty">No deals in this stage.</p>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</section>

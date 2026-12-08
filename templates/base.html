@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}B2B Business Manager{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block extra_head %}{% endblock %}
+  {# static/js/app.js (drawer, dropdowns, toasts) lands in WP-0.4. #}
+</head>
+<body class="{% block page_class %}{% endblock %}{% if not user.is_authenticated %} is-anonymous{% endif %}">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-topbar" role="banner">
+    {% include "partials/_topbar.html" %}
+    <div class="topbar__actions">{% block page_actions %}{% endblock %}</div>
+  </header>
+
+  {% include "partials/_nav.html" %}
+  <div class="app-drawer-backdrop" data-action="nav-close" aria-hidden="true"></div>
+
+  {% include "partials/_messages.html" %}
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <div class="app-content">
+      {% block breadcrumbs %}{% endblock %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  {% include "partials/_bottom_nav.html" %}
+  {% block sticky_actions %}{% endblock %}
+
+  <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

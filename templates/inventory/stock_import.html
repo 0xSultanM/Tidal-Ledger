@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Import stock · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/inventory.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'inventory:stock_list' %}">Inventory</a>
+    <span aria-hidden="true">/</span>
+    <span>Import stock</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="inventory">
+
+  <header class="inv-head">
+    <div>
+      <p class="inv-head__eyebrow">Inventory</p>
+      <h1 class="inv-head__title">Import stock from CSV</h1>
+      <p class="inv-head__subtitle">
+        Stock import uses the shared upload → validate → confirm engine.
+      </p>
+    </div>
+  </header>
+
+  {% include "partials/_empty.html" with title="Use the shared import screen" message="Upload your product CSV there, review row-by-row validation, then confirm the import in one transaction." action_label="Open stock import" action_url="/import/stock/" secondary_label="Back to stock list" secondary_url="/inventory/" %}
+
+</div>
+{% endblock %}

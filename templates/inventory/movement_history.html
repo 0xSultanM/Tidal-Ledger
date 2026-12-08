@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Movement history · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/inventory.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'inventory:stock_list' %}">Back to stock list</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'inventory:stock_list' %}">Inventory</a>
+    <span aria-hidden="true">/</span>
+    <span>Movement history</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="inventory inv-movements">
+
+  <header class="inv-head">
+    <div>
+      <p class="inv-head__eyebrow">Audit trail</p>
+      <h1 class="inv-head__title">Movement history</h1>
+      <p class="inv-head__subtitle">
+        {{ total_count }} movement{{ total_count|pluralize }} recorded
+        {% if filters_count %}· {{ filters_count }} filter{{ filters_count|pluralize }} applied{% endif %}
+      </p>
+    </div>
+    <div class="inv-head__actions">
+      <a class="btn btn--secondary" href="{% url 'inventory:stock_needs_import' %}">Needs importing</a>
+    </div>
+  </header>
+
+  {% include "partials/_filters.html" with q=query filters=filter_chips filters_count=filters_count placeholder="Search by product name or SKU…" %}
+
+  <form class="inv-filters" method="get" action="{% url 'inventory:stock_movements' %}">
+    <input type="hidden" name="q" value="{{ query }}">
+    <div class="inv-filters__grid">
+      <div class="field inv-filters__field">
+        <label class="field__label" for="filter-date-from">From date</label>
+        <input class="field__input" id="filter-date-from" type="date" name="date_from" value="{{ date_from }}">
+      </div>
+      <div class="field inv-filters__field">
+        <label class="field__label" for="filter-date-to">To date</label>
+        <input class="field__input" id="filter-date-to" type="date" name="date_to" value="{{ date_to }}">
+      </div>
+      <div class="field inv-filters__field">
+        <label class="field__label" for="filter-user">User</label>
+        <select class="field__input" id="filter-user" name="user">
+          <option value="">All users</option>
+          {% for movement_user in users %}
+            <option value="{{ movement_user.pk }}"{% if user_filter == movement_user.pk|stringformat:"s" %} selected{% endif %}>
+              {{ movement_user.name|default:movement_user.email }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field inv-filters__field">
+        <label class="field__label" for="filter-reason">Reason</label>
+        <input class="field__input" id="filter-reason" type="search" name="reason"
+               value="{{ reason_filter }}" placeholder="e.g. receipt, issue">
+      </div>
+      <div class="field inv-filters__field">
+        <label class="field__label" for="filter-change">Direction</label>
+        <select class="field__input" id="filter-change" name="change">
+          <option value="">Both directions</option>
+          <option value="in"{% if change_filter == "in" %} selected{% endif %}>Stock in</option>
+          <option value="out"{% if change_filter == "out" %} selected{% endif %}>Stock out</option>
+        </select>
+      </div>
+    </div>
+    <div class="inv-filters__actions">
+      <button type="submit" class="btn btn--secondary">Apply filters</button>
+      {% if filters_count %}
+        <a class="btn btn--ghost" href="{% url 'inventory:stock_movements' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if movements %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Stock movements, 25 per page</caption>
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Product</th>
+            <th scope="col" class="table__th--num">Change</th>
+            <th scope="col">Reason</th>
+            <th scope="col">User</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for movement in movements %}
+            <tr>
+              <td data-label="When">{{ movement.created_at|date:"d/m/Y H:i" }}</td>
+              <td data-label="Product" class="table__cell--primary">
+                <a class="inv-link" href="{% url 'inventory:stock_detail' movement.stock.pk %}">{{ movement.stock.name }}</a>
+                <span class="inv-table__sku">{{ movement.stock.sku }}</span>
+              </td>
+              <td data-label="Change" class="table__cell--num">
+                <span class="inv-delta {% if movement.change < 0 %}inv-delta--out{% else %}inv-delta--in{% endif %}">
+                  {% if movement.change > 0 %}+{% endif %}{{ movement.change }}
+                </span>
+              </td>
+              <td data-label="Reason">{{ movement.reason|default:"—" }}</td>
+              <td data-label="User">
+                {% if movement.user %}
+                  {{ movement.user.name|default:movement.user.email }}
+                {% else %}
+                  System
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% include "partials/_empty.html" with title=empty_title message=empty_message action_label=empty_action_label action_url=empty_action_url %}
+  {% endif %}
+
+</div>
+{% endblock %}

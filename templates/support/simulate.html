@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Simulate incoming message · B2B Business Manager{% endblock %}
+{% block page_class %}page-simulate{% endblock %}
+{% block extra_head %}{{ block.super }}
+<style>
+  .simulate { max-width: 640px; }
+  .simulate__lede { color: var(--ink-600); margin: var(--s-2) 0 var(--s-4); }
+  .simulate__card { padding: var(--s-4); }
+  .simulate__actions { margin-top: var(--s-4); }
+  .simulate__send { width: 100%; min-height: 56px; font-size: 1.125rem; }
+  .simulate__arrived {
+    border-left: 4px solid var(--accent);
+    padding: var(--s-3) var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+  .simulate__arrived h2 { margin-top: 0; }
+  .simulate__error {
+    border-left: 4px solid var(--danger);
+    padding: var(--s-3) var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+</style>
+{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'support:ticket_list' %}">Back to inbox</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'support:ticket_list' %}">Support</a>
+    <span aria-hidden="true">/</span>
+    <span>Simulate incoming message</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="simulate">
+
+  <header>
+    <h1>Simulate incoming message</h1>
+    <p class="simulate__lede">
+      Posts a provider-shaped message through the same handler as the
+      WhatsApp/Messenger webhooks. This is a simulated intake: no real Meta
+      account is involved.
+    </p>
+  </header>
+
+  {% if created %}
+    <section class="card simulate__arrived" role="status" aria-live="polite">
+      <h2>Message arrived</h2>
+      <p>
+        Ticket <strong>#{{ created.pk }}</strong> was created for
+        {{ created.customer }} and is now in the support queue.
+      </p>
+      <p>
+        <a class="btn btn--primary" href="{% url 'support:ticket_detail' created.pk %}">
+          Open ticket #{{ created.pk }}
+        </a>
+      </p>
+    </section>
+  {% endif %}
+
+  {% if error %}
+    <section class="card simulate__error" role="alert">
+      <strong>Message not sent:</strong> {{ error }}
+    </section>
+  {% endif %}
+
+  <section class="card simulate__card">
+    <form method="post" action="{% url 'support:ticket_simulate' %}" novalidate>
+      {% csrf_token %}
+
+      <div class="field">
+        <label class="field__label" for="id_phone">
+          Customer phone <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <div class="field__control">
+          <input class="field__input" type="tel" id="id_phone" name="phone"
+                 value="{{ form.phone }}" placeholder="+880 1711 000001"
+                 autocomplete="tel" required>
+        </div>
+        <p class="field__help">Spaces and “+” are stripped before lookup.</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="id_name">Customer name</label>
+        <div class="field__control">
+          <input class="field__input" type="text" id="id_name" name="name"
+                 value="{{ form.name }}" placeholder="Rahman Traders"
+                 autocomplete="organization">
+        </div>
+        <p class="field__help">
+          Used only when the phone number is new; a new Customer is then
+          created in Dhaka.
+        </p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="id_source">Channel</label>
+        <div class="field__control">
+          <select class="field__input" id="id_source" name="source">
+            {% for value, label in sources %}
+              <option value="{{ value }}"{% if form.source == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="id_message">
+          Message <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <div class="field__control">
+          <textarea class="field__input" id="id_message" name="message" rows="5"
+                    placeholder="Assalamu alaikum, our last order is still at customs — when will it arrive?"
+                    required>{{ form.message }}</textarea>
+        </div>
+      </div>
+
+      <div class="simulate__actions">
+        <button type="submit" class="btn btn--primary simulate__send">
+          Send demo WhatsApp message
+        </button>
+      </div>
+    </form>
+  </section>
+
+</div>
+{% endblock %}

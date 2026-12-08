@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}New supply order · B2B Business Manager{% endblock %}
+{% block page_class %}page-supplychain{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/supplychain.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'supplychain:order_list' %}">Cancel</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'supplychain:order_list' %}">Supply orders</a>
+    <span aria-hidden="true">/</span>
+    <span>New order</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="supplychain">
+
+  <header class="sc-head">
+    <div>
+      <p class="sc-head__eyebrow">Supply chain</p>
+      <h1 class="sc-head__title">New supply order</h1>
+      <p class="sc-head__subtitle">
+        The reference and amount are generated when you save.
+        {% if prefill_count %}· {{ prefill_count }} line{{ prefill_count|pluralize }} prefilled from the import list{% endif %}
+      </p>
+    </div>
+  </header>
+
+  <form method="post" action="{% url 'supplychain:order_create' %}" id="order-create-form">
+    {% csrf_token %}
+
+    {% if form.errors or formset.errors or formset.non_form_errors %}
+      <div class="form-errors" role="alert">
+        <strong>Please fix the errors below.</strong>
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          {% for field in form %}
+            {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+          {% endfor %}
+          {% for error in formset.non_form_errors %}<li>{{ error }}</li>{% endfor %}
+          {% for line in formset.forms %}
+            {% for error in line.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <section class="sc-card">
+      <h2 class="sc-card__title">Order header</h2>
+      <div class="sc-form-grid">
+        {% include "partials/_field.html" with field=form.supplier %}
+        {% include "partials/_field.html" with field=form.kind %}
+        {% include "partials/_field.html" with field=form.region %}
+        {% include "partials/_field.html" with field=form.expected_date %}
+      </div>
+      <p class="sc-note">Reference numbers follow <b>IMP-YYYY-NNN</b> for imports and <b>LOC-YYYY-NNN</b> for local vendors.</p>
+    </section>
+
+    <section class="sc-card sc-lines" id="order-lines">
+      <div class="sc-lines__head">
+        <div>
+          <h2 class="sc-card__title">Line items</h2>
+          <p class="sc-note">Pick an existing stock item or leave it blank to order a new product.</p>
+        </div>
+      </div>
+
+      {{ formset.management_form }}
+
+      <div class="sc-lines__list">
+        {% for line in formset.forms %}
+          <div class="sc-line" data-line>
+            <p class="sc-line__number">Line {{ forloop.counter }}</p>
+            <div class="sc-line__grid">
+              <div class="sc-line__field sc-line__field--item">
+                {% include "partials/_field.html" with field=line.stock_item %}
+              </div>
+              <div class="sc-line__field sc-line__field--desc">
+                {% include "partials/_field.html" with field=line.description %}
+              </div>
+              <div class="sc-line__field">
+                {% include "partials/_field.html" with field=line.quantity %}
+              </div>
+              <div class="sc-line__field">
+                {% include "partials/_field.html" with field=line.unit_price %}
+              </div>
+              <div class="sc-line__total-wrap">
+                <span class="sc-line__total-label">Line total</span>
+                <output class="sc-line__total" data-line-total>৳ 0.00</output>
+              </div>
+              <div class="sc-line__field sc-line__delete">
+                {% include "partials/_field.html" with field=line.DELETE %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="sc-summary">
+        <div>
+          <span class="sc-summary__label">Order total</span>
+          <p class="sc-note">Quantity × unit price summed across every line.</p>
+        </div>
+        <output class="sc-summary__value" data-order-total>৳ 0.00</output>
+      </div>
+    </section>
+
+    <div class="sc-form__actions">
+      <button type="submit" class="btn btn--primary">Create order</button>
+      <a class="btn btn--ghost" href="{% url 'supplychain:order_list' %}">Cancel</a>
+    </div>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var lines = document.getElementById("order-lines");
+  if (!lines) { return; }
+  var totalOut = document.querySelector("[data-order-total]");
+  var money = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  function numberFrom(input) {
+    var value = parseFloat(input && input.value);
+    return isNaN(value) ? 0 : value;
+  }
+
+  function recalc() {
+    var orderTotal = 0;
+    lines.querySelectorAll("[data-line]").forEach(function (row) {
+      var qty = numberFrom(row.querySelector('input[name$="-quantity"]'));
+      var price = numberFrom(row.querySelector('input[name$="-unit_price"]'));
+      var remove = row.querySelector('input[name$="-DELETE"]');
+      var lineTotal = remove && remove.checked ? 0 : qty * price;
+      orderTotal += lineTotal;
+      row.classList.toggle("is-deleted", !!(remove && remove.checked));
+      var out = row.querySelector("[data-line-total]");
+      if (out) { out.textContent = "৳ " + money.format(lineTotal); }
+    });
+    if (totalOut) { totalOut.textContent = "৳ " + money.format(orderTotal); }
+  }
+
+  lines.addEventListener("input", recalc);
+  lines.addEventListener("change", recalc);
+  recalc();
+})();
+</script>
+{% endblock %}

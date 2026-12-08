@@ -1,0 +1,204 @@
+{% extends "sales/_base.html" %}
+{% load ui %}
+
+{% block title %}{{ opportunity.title }} · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'sales:pipeline' %}">Back to pipeline</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'sales:pipeline' %}">Sales pipeline</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ opportunity.title }}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="sales sales--detail">
+
+  <header class="sales-head">
+    <div>
+      <p class="sales-head__eyebrow">{{ opportunity.customer.company|default:opportunity.customer.name }}</p>
+      <h1 class="sales-head__title">{{ opportunity.title }}</h1>
+      <p class="sales-head__subtitle">
+        {% include "partials/_badge.html" with value=opportunity.stage %}
+        <span class="sales-head__amount">{{ opportunity.amount|taka }}</span>
+      </p>
+    </div>
+    <div class="sales-head__actions">
+      <a class="btn btn--secondary" href="{% url 'sales:pipeline' %}">Pipeline</a>
+    </div>
+  </header>
+
+  {# 02 §2.2 K4 — stage stepper #}
+  <ol class="pipe-stepper" aria-label="Deal stages">
+    {% for step in stepper %}
+      <li class="pipe-stepper__step{% if step.state == 'done' %} is-done{% elif step.state == 'current' %} is-current{% endif %}"
+          {% if step.state == 'current' %}aria-current="step"{% endif %}>
+        <span class="pipe-stepper__num">{{ forloop.counter }}</span>
+        <span class="pipe-stepper__label">{{ step.label }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <div class="sales-detail__grid">
+    <div class="sales-detail__main">
+
+      <section class="sales-card" aria-labelledby="facts-title">
+        <h2 class="sales-card__title" id="facts-title">Deal facts</h2>
+        <dl class="sales-facts">
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Customer</dt>
+            <dd class="sales-facts__value">{{ opportunity.customer.company|default:opportunity.customer.name }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Contact</dt>
+            <dd class="sales-facts__value">{{ opportunity.customer.name }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Value</dt>
+            <dd class="sales-facts__value sales-facts__value--num">{{ opportunity.amount|taka }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Stage</dt>
+            <dd class="sales-facts__value">{% include "partials/_badge.html" with value=opportunity.stage %}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Expected close</dt>
+            <dd class="sales-facts__value{% if is_overdue %} is-overdue{% endif %}">
+              {{ opportunity.expected_close_date|dmy }}{% if is_overdue %} · Overdue{% endif %}
+            </dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Owner</dt>
+            <dd class="sales-facts__value">{{ opportunity.owner.name|default:"Unassigned" }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Created</dt>
+            <dd class="sales-facts__value">{{ opportunity.created_at|dmy }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Last touched</dt>
+            <dd class="sales-facts__value">{{ opportunity.updated_at|dmy }}</dd>
+          </div>
+          {% if opportunity.closed_at %}
+            <div class="sales-facts__row">
+              <dt class="sales-facts__label">Closed</dt>
+              <dd class="sales-facts__value">{{ opportunity.closed_at|dmy }}</dd>
+            </div>
+          {% endif %}
+          {% if opportunity.lost_reason %}
+            <div class="sales-facts__row">
+              <dt class="sales-facts__label">Lost reason</dt>
+              <dd class="sales-facts__value">{{ opportunity.lost_reason }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+      </section>
+
+      <section class="sales-card" aria-labelledby="move-title">
+        <h2 class="sales-card__title" id="move-title">Move stage</h2>
+        <form class="sales-move" method="post" action="{% url 'sales:opportunity_stage' opportunity.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% include "partials/_field.html" with field=stage_form.stage %}
+          <button type="submit" class="btn btn--secondary">Move deal</button>
+        </form>
+      </section>
+
+      <section class="sales-card" aria-labelledby="follow-title">
+        <h2 class="sales-card__title" id="follow-title">Log a follow-up</h2>
+        <p class="sales-note">
+          Notes are not stored: the frozen schema has no follow-up/note model, so
+          this note is shown back as a toast and only bumps the deal’s last-touched
+          date. The activity log below lists persisted stage moves.
+        </p>
+        <form class="sales-follow" method="post" action="{% url 'sales:opportunity_follow_up' opportunity.pk %}">
+          {% csrf_token %}
+          {% include "partials/_field.html" with field=follow_up_form.note %}
+          <div class="sales-form__actions">
+            <button type="submit" class="btn btn--primary">Log follow-up</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="sales-card" aria-labelledby="activity-title">
+        <h2 class="sales-card__title" id="activity-title">Activity log</h2>
+        <p class="sales-note">Recent stage changes recorded as <code>StageEvent</code> rows.</p>
+        {% if stage_events %}
+          <ol class="sales-activity">
+            {% for event in stage_events %}
+              <li class="sales-activity__item">
+                <p class="sales-activity__text">
+                  {{ event.from_stage|dot_label }} → {{ event.to_stage|dot_label }}
+                </p>
+                <p class="sales-activity__meta">
+                  {{ event.created_at|dmy }} · {{ event.user.name|default:"System" }}
+                </p>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="sales-note">No stage changes yet — this deal is still at its original stage.</p>
+        {% endif %}
+      </section>
+
+    </div>
+
+    <aside class="sales-detail__side">
+      <section class="sales-card" aria-labelledby="invoice-title">
+        <h2 class="sales-card__title" id="invoice-title">Invoice</h2>
+        {% if existing_invoice %}
+          <p class="sales-note">
+            Draft invoice <strong>{{ existing_invoice.number }}</strong> already exists
+            for this deal.
+            {% if can_view_invoices %}Open it in finance to send or void it.{% else %}Finance can send it from the invoice list.{% endif %}
+          </p>
+          {% if can_view_invoices %}
+            <a class="btn btn--secondary" href="{% url 'finance:invoice_detail' existing_invoice.pk %}">Open draft invoice</a>
+          {% endif %}
+        {% elif is_won %}
+          <p class="sales-note">
+            This deal is won. Create a one-line draft invoice for
+            {{ opportunity.amount|taka }} through <code>sales.services</code>.
+          </p>
+          <form method="post" action="{% url 'sales:opportunity_detail' opportunity.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_invoice">
+            <button type="submit" class="btn btn--primary">Create draft invoice</button>
+          </form>
+        {% else %}
+          <p class="sales-note">
+            Move this deal to <strong>Won</strong> to create a draft invoice.
+          </p>
+        {% endif %}
+      </section>
+
+      <section class="sales-card" aria-labelledby="contact-title">
+        <h2 class="sales-card__title" id="contact-title">Customer</h2>
+        <dl class="sales-facts">
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Company</dt>
+            <dd class="sales-facts__value">{{ opportunity.customer.company|default:"—" }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Name</dt>
+            <dd class="sales-facts__value">{{ opportunity.customer.name }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Email</dt>
+            <dd class="sales-facts__value">{{ opportunity.customer.email }}</dd>
+          </div>
+          <div class="sales-facts__row">
+            <dt class="sales-facts__label">Area</dt>
+            <dd class="sales-facts__value">{{ opportunity.customer.area|default:"—" }}</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+
+</div>
+{% endblock %}

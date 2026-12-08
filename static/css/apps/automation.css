@@ -1,0 +1,399 @@
+/* ==========================================================================
+   automation.css — campaign list + 4-step builder (WP-3.7)
+   Tokens only (03 §2.5 rule 1). Mobile-first; desktop grid at 768px.
+   ========================================================================== */
+
+/* --- Page shell ---------------------------------------------------------- */
+.automation-page,
+.automation-builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  max-width: 1120px;
+}
+
+.automation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.automation-head__eyebrow {
+  margin: 0 0 var(--s-1);
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.automation-head__title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-lg);
+  line-height: var(--lh-tight);
+}
+
+.automation-head__subtitle {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  max-width: 62ch;
+}
+
+.automation-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* --- Status counts ------------------------------------------------------- */
+.automation-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+
+.automation-counts__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-1) var(--s-2);
+}
+
+.automation-counts__value {
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.automation-counts__label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+/* --- Filters ------------------------------------------------------------- */
+.automation-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-3);
+}
+
+.automation-filters__field {
+  flex: 1 1 180px;
+  min-width: 160px;
+}
+
+.automation-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* --- Campaign table ------------------------------------------------------ */
+.automation-table td[data-label="Campaign"] {
+  min-width: 0;
+}
+
+.automation-campaign-link {
+  display: inline-block;
+  min-height: var(--tap);
+  padding: var(--s-2) 0;
+  color: var(--ink-900);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.automation-campaign-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.automation-campaign-meta {
+  display: block;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+.automation-schedule__time {
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.automation-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.automation-send-form {
+  margin: 0;
+}
+
+/* --- Inline job details (link to jobs) ---------------------------------- */
+.campaign-jobs {
+  margin-top: var(--s-1);
+}
+
+.campaign-jobs__summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.campaign-jobs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campaign-jobs__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.campaign-jobs__meta {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+/* --- Builder ------------------------------------------------------------- */
+.campaign-scheduler__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.campaign-scheduler__form .field {
+  margin-bottom: var(--s-3);
+}
+
+.campaign-scheduler__form .field:last-child {
+  margin-bottom: 0;
+}
+
+.campaign-audience {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+}
+
+.campaign-audience__count {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-base);
+}
+
+.campaign-audience__count strong {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-audience__label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+.campaign-audience__sample {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+/* Channel radios */
+.campaign-channel {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.campaign-channel__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.campaign-channel__option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.campaign-channel__option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.campaign-channel__option input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.campaign-channel__label {
+  color: var(--ink-900);
+  font-size: var(--text-base);
+}
+
+/* Message preview + SMS counter */
+.campaign-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  background: var(--surface-2);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+}
+
+.campaign-preview__label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.campaign-preview__body {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-base);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.campaign-sms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.campaign-sms__count,
+.campaign-sms__segments {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-full);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-sms__count {
+  background: var(--surface-2);
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.campaign-sms__segments {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Schedule */
+.campaign-schedule__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* --- Send-now panel on edit --------------------------------------------- */
+.automation-send-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+
+/* A <pre> child has an intrinsic max-content width; without a zero min-width
+   the flex panel refuses to shrink and the whole page scrolls sideways. */
+.automation-send-panel > * {
+  min-width: 0;
+}
+
+.automation-send-panel pre {
+  max-width: 100%;
+  padding: var(--s-2) var(--s-3);
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.automation-send-panel__title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.automation-send-panel__hint {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 768px) {
+  .automation-counts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .campaign-channel__options {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .campaign-channel__option {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+}

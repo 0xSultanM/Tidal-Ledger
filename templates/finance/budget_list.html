@@ -1,0 +1,97 @@
+{% extends "finance/_base.html" %}
+{% load ui %}
+
+{% block title %}Budgets · B2B Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'finance:cashflow' %}">Cash flow</a>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Budgets</h1>
+      <p class="finance-subtitle">
+        Budget vs actual by category. Spend is computed from the ledger with
+        <code>budget_spent()</code>; overruns are flagged in red.
+      </p>
+    </div>
+    <a class="btn btn--secondary finance-head__action" href="{% url 'finance:cashflow' %}">Cash flow</a>
+  </header>
+
+  <div class="finance-summary">
+    {% include "partials/_stat_card.html" with label="Total budget" value=total_amount|taka %}
+    {% include "partials/_stat_card.html" with label="Spent so far" value=total_spent|taka %}
+    {% include "partials/_stat_card.html" with label="Remaining" value=total_remaining|taka %}
+    {% include "partials/_stat_card.html" with label="Over budget" value=overruns %}
+  </div>
+
+  <section class="finance-card">
+    <header class="finance-card__head">
+      <h2 class="finance-card__title">Add a budget</h2>
+      <p class="finance-card__meta">Leave the month blank for an annual budget.</p>
+    </header>
+    <form class="finance-form finance-form--inline" method="post" action="" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          <ul>
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <div class="finance-form__grid">
+        {% include "partials/_field.html" with field=form.category %}
+        {% include "partials/_field.html" with field=form.year %}
+        {% include "partials/_field.html" with field=form.month %}
+        {% include "partials/_field.html" with field=form.amount %}
+      </div>
+      <div class="finance-form__actions">
+        <button type="submit" class="btn btn--primary">Save budget</button>
+      </div>
+    </form>
+  </section>
+
+  {% if rows %}
+    <ul class="budget-list">
+      {% for row in rows %}
+        <li class="budget-row{% if row.over_budget %} budget-row--over{% endif %}">
+          <div class="budget-row__main">
+            <div class="budget-row__head">
+              <h3 class="budget-row__title">{{ row.budget.category }}</h3>
+              {% if row.over_budget %}
+                <span class="badge badge--red">
+                  <span class="badge__dot" aria-hidden="true"></span>
+                  <span class="badge__label">Over budget</span>
+                </span>
+              {% else %}
+                <span class="badge badge--green">
+                  <span class="badge__dot" aria-hidden="true"></span>
+                  <span class="badge__label">On track</span>
+                </span>
+              {% endif %}
+            </div>
+            <p class="budget-row__meta">
+              {% if row.budget.month %}{{ row.budget.month|stringformat:"02d" }}/{{ row.budget.year }}{% else %}{{ row.budget.year }} · annual{% endif %}
+              · {{ row.spent|taka }} of {{ row.budget.amount|taka }}
+            </p>
+            <progress class="budget-bar{% if row.over_budget %} budget-bar--over{% endif %}"
+                      value="{{ row.spent }}" max="{{ row.progress_max }}"
+                      aria-label="{{ row.budget.category }}: {{ row.percent }}% used">
+              {{ row.percent }}%
+            </progress>
+            <p class="budget-row__figures">
+              <span>{{ row.percent }}% used</span>
+              <span>Remaining {{ row.remaining|taka }}</span>
+            </p>
+          </div>
+          <a class="btn btn--secondary budget-row__action" href="{% url 'finance:budget_edit' row.budget.pk %}">Edit</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "partials/_empty.html" with title="No budgets yet" message="Add a category budget above to compare it with actual ledger spend." %}
+  {% endif %}
+</div>
+{% endblock %}

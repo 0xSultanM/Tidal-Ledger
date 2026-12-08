@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Needs importing · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/inventory.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'inventory:stock_list' %}">Back to stock list</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'inventory:stock_list' %}">Inventory</a>
+    <span aria-hidden="true">/</span>
+    <span>Needs importing</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="inventory inv-needs">
+
+  <header class="inv-head">
+    <div>
+      <p class="inv-head__eyebrow">Import planner</p>
+      <h1 class="inv-head__title">Needs importing</h1>
+      <p class="inv-head__subtitle">
+        {{ total_count }} product{{ total_count|pluralize }} at or below the reorder level
+        with no open supply order
+        {% if filters_count %}· {{ filters_count }} filter{{ filters_count|pluralize }} applied{% endif %}
+      </p>
+    </div>
+    <div class="inv-head__actions">
+      <a class="btn btn--secondary" href="{% url 'inventory:stock_movements' %}">Movement history</a>
+    </div>
+  </header>
+
+  {% include "partials/_filters.html" with q=query filters=filter_chips filters_count=filters_count placeholder="Search by product name or SKU…" %}
+
+  {% if items %}
+    <form class="inv-needs__form" method="get" action="{{ create_order_url }}" data-bulk-order>
+      <input type="hidden" name="items" value="" data-bulk-items>
+      <div class="inv-bulk">
+        <p class="inv-bulk__hint">Tick rows to combine them into one supply order.</p>
+        <div class="inv-bulk__actions">
+          <a class="btn btn--secondary" href="{{ create_order_url }}">Open blank order</a>
+          <button type="submit" class="btn btn--primary" data-bulk-submit>
+            Create one order with <span data-bulk-count>0</span> items
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <caption class="sr-only">Products to import, 25 per page</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Select</span></th>
+              <th scope="col">SKU</th>
+              <th scope="col">Product</th>
+              <th scope="col" class="table__th--num">On hand</th>
+              <th scope="col" class="table__th--num">Reorder level</th>
+              <th scope="col" class="table__th--num">Shortfall</th>
+              <th scope="col" class="table__th--num">Suggested</th>
+              <th scope="col">Supplier</th>
+              <th scope="col"><span class="sr-only">Action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td data-label="Select">
+                  <label class="sr-only" for="pick-{{ item.pk }}">Select {{ item.name }}</label>
+                  <input class="inv-check" id="pick-{{ item.pk }}" type="checkbox"
+                         name="items" value="{{ item.pk }}" data-bulk-checkbox>
+                </td>
+                <td data-label="SKU">{{ item.sku }}</td>
+                <td data-label="Product" class="table__cell--primary">
+                  <a class="inv-link" href="{% url 'inventory:stock_detail' item.pk %}">{{ item.name }}</a>
+                </td>
+                <td data-label="On hand" class="table__cell--num">
+                  <span class="inv-qty">{{ item.quantity }}</span>
+                </td>
+                <td data-label="Reorder level" class="table__cell--num">{{ item.reorder_level }}</td>
+                <td data-label="Shortfall" class="table__cell--num">
+                  <span class="inv-delta inv-delta--out">{{ item.shortfall }}</span>
+                </td>
+                <td data-label="Suggested" class="table__cell--num">
+                  <span class="inv-qty">{{ item.suggested_qty }}</span>
+                </td>
+                <td data-label="Supplier">
+                  {% if item.supplier %}
+                    <a class="inv-link" href="{% url 'supplychain:supplier_list' %}">{{ item.supplier.name }}</a>
+                    <span class="inv-table__sku">{{ item.supplier.get_kind_display }}</span>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td data-label="Action">
+                  <a class="btn btn--ghost" href="{{ create_order_url }}?items={{ item.pk }}">Create order</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% include "partials/_empty.html" with title=empty_title message=empty_message action_label=empty_action_label action_url=empty_action_url %}
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var form = document.querySelector('[data-bulk-order]');
+    if (!form) { return; }
+    var hidden = form.querySelector('[data-bulk-items]');
+    var counter = form.querySelector('[data-bulk-count]');
+    var boxes = Array.prototype.slice.call(
+      form.querySelectorAll('[data-bulk-checkbox]')
+    );
+
+    function chosen() {
+      return boxes.filter(function (box) { return box.checked; });
+    }
+    function refresh() {
+      if (counter) { counter.textContent = chosen().length; }
+    }
+
+    boxes.forEach(function (box) { box.addEventListener('change', refresh); });
+
+    form.addEventListener('submit', function () {
+      hidden.value = chosen().map(function (box) { return box.value; }).join(',');
+      // Submit only the joined hidden field, never repeated `items` params.
+      boxes.forEach(function (box) { box.disabled = box.checked; });
+    });
+
+    refresh();
+  })();
+</script>
+{% endblock %}

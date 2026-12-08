@@ -1,0 +1,4 @@
+customer,title,amount,stage,expected_close_date,owner,closed_at,lost_reason
+rafiq@rahmantraders.com.bd,Annual LED panel restock - 200 units,420000.00,NEGOTIATION,2027-03-05,marketing1@b2bdemo.com.bd,,
+nusrat@nusratfashion.bd,Spring cotton fabric supply,185000.00,PROPOSAL_SENT,2027-03-18,marketing1@b2bdemo.com.bd,,
+karim@ctgsteelmart.com.bd,Chattogram showroom lighting upgrade,260000.00,WON,2027-02-01,marketing2@b2bdemo.com.bd,2027-01-28,

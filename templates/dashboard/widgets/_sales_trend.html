@@ -1,0 +1,63 @@
+{% load ui %}
+{% load static %}
+{% comment %}
+Manager §7.5 / Marketing §7.2 — won-value sales trend.  The chart config is
+server-rendered next to the canvas (same contract as the cashflow card), the
+numbers have a no-JS fallback, and the marketing chips re-render the grid in a
+single request (<2 s, no extra fetch endpoint).
+{% endcomment %}
+<div data-widget="sales-trend">
+  <section class="chart-card">
+    <header class="chart-card__head">
+      <div>
+        <h3 class="chart-card__title">Sales trend</h3>
+        <p class="chart-card__subtitle">
+          Won deal value · last {{ trend.days }} days · {{ trend.total|taka }}
+        </p>
+      </div>
+      {% if trend.reports_url %}
+        <a class="btn btn--secondary" href="{{ trend.reports_url }}">Reports</a>
+      {% endif %}
+    </header>
+
+    {% if trend.chips.ranges %}
+      <div class="chart-card__body">
+        <nav class="analytics-filters" aria-label="Sales-trend period">
+          {% for chip in trend.chips.ranges %}
+            <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url }}"
+               {% if chip.active %}aria-current="true"{% endif %}>{{ chip.label }}</a>
+          {% endfor %}
+        </nav>
+        <nav class="analytics-filters" aria-label="Sales-trend segment">
+          {% for chip in trend.chips.segments %}
+            <a class="chip{% if chip.active %} chip--active{% endif %}" href="{{ chip.url }}"
+               {% if chip.active %}aria-current="true"{% endif %}>{{ chip.label }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+    {% endif %}
+
+    <div class="chart-card__body">
+      <canvas id="chart-sales-trend" class="chart-card__canvas" role="img"
+              aria-label="Won deal value over the last {{ trend.days }} days"
+              data-chart data-chart-type="line"></canvas>
+      <script type="application/json">{{ trend.config_json|safe }}</script>
+      <div class="skeleton skeleton--chart" data-chart-skeleton aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--60"></span>
+        <span class="skeleton__bar skeleton__bar--80"></span>
+        <span class="skeleton__bar skeleton__bar--40"></span>
+      </div>
+      <noscript>
+        <ul class="dash-list">
+          {% for row in trend.rows %}
+            <li class="dash-list__row">
+              <span class="dash-list__main">{{ row.label }}</span>
+              <span class="dash-list__value">{{ row.value|taka }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </noscript>
+    </div>
+  </section>
+</div>
+<script src="{% static 'js/charts.js' %}" defer></script>

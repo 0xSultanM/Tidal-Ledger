@@ -1,0 +1,2 @@
+# Intentionally near-empty in W1 — no extra development dependencies are allowed.
+# Keep this file so later waves can pin tooling without touching requirements.txt.

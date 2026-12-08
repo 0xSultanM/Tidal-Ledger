@@ -1,0 +1,91 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}Festival calendar · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'automation:festival_create' %}">Add festival</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Festival calendar</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-page">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Marketing</p>
+      <h1 class="automation-head__title">Festival calendar</h1>
+      <p class="automation-head__subtitle">
+        {{ event_count }} upcoming festival{{ event_count|pluralize }} from the
+        Bangladesh calendar. Create a campaign a week ahead — the builder opens
+        with the greeting, message and send date already filled in.
+      </p>
+    </div>
+    <div class="automation-head__actions">
+      <a class="btn btn--secondary" href="{% url 'automation:campaign_list' %}">Campaigns</a>
+    </div>
+  </header>
+
+  <section class="festival-calendar" data-widget="festival-calendar" aria-label="Festival calendar">
+    <div class="festival-calendar__head">
+      <h2 class="festival-calendar__title">{{ month_label }}</h2>
+      <a class="festival-calendar__link" href="{% url 'automation:festival_create' %}">Add festival</a>
+    </div>
+
+    <div class="festival-calendar__grid" data-festival-grid aria-hidden="true">
+      <div class="festival-calendar__weekdays">
+        {% for label in weekday_labels %}
+          <span class="festival-calendar__weekday">{{ label }}</span>
+        {% endfor %}
+      </div>
+      {% for week in weeks %}
+        <div class="festival-calendar__week">
+          {% for day in week %}
+            <div class="festival-calendar__day{% if not day.in_month %} is-empty{% endif %}{% if day.is_today %} is-today{% endif %}">
+              <span class="festival-calendar__daynum">{{ day.number }}</span>
+              {% for event in day.events %}
+                <span class="festival-calendar__chip" title="{{ event.name }}">{{ event.name }}</span>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <p class="festival-calendar__subhead">Upcoming</p>
+
+    {% if events %}
+      <ul class="festival-calendar__agenda" data-festival-agenda>
+        {% for event in events %}
+          <li class="festival-calendar__event" data-festival-event="{{ event.pk }}" aria-label="{{ event.name }} {{ event.countdown }}">
+            <div class="festival-calendar__event-main">
+              <span class="festival-calendar__event-name">{{ event.name }}</span>
+              <span class="festival-calendar__event-date">
+                {{ event.date|dmy }} · {{ event.get_kind_display }}
+              </span>
+              {% if event.greeting_tag %}
+                <span class="festival-calendar__greeting">{{ event.greeting_tag }}</span>
+              {% endif %}
+            </div>
+            <span class="festival-calendar__countdown">{{ event.countdown }}</span>
+            <div class="campaign-actions festival-calendar__cta">
+              <a class="btn btn--primary" href="{% url 'automation:campaign_create' %}?festival={{ event.pk }}">Create campaign</a>
+              <a class="festival-calendar__link" href="{% url 'automation:festival_edit' event.pk %}">Edit</a>
+              <a class="festival-calendar__link" href="{% url 'automation:festival_delete' event.pk %}">Remove</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% url 'automation:festival_create' as add_url %}
+      {% include "partials/_empty.html" with title="No upcoming festivals" message="Add the next cultural or commercial date so campaigns can be planned ahead." action_label="Add festival" action_url=add_url %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "finance/_base.html" %}
+{% load static ui %}
+
+{% block title %}Invoices · B2B Manager{% endblock %}
+
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/invoice.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'finance:invoice_create' %}">New invoice</a>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Invoices</h1>
+      <p class="finance-subtitle">
+        Draft, send and settle customer invoices. Sending an invoice raises the
+        matching receivable automatically.
+      </p>
+    </div>
+    <a class="btn btn--primary finance-head__action" href="{% url 'finance:invoice_create' %}">New invoice</a>
+  </header>
+
+  <div class="invoice-summary" role="group" aria-label="Invoice totals per status">
+    {% for item in summary %}
+      <a class="invoice-summary__item{% if item.active %} is-active{% endif %}"
+         href="?status={{ item.value }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+         {% if item.active %}aria-current="true"{% endif %}>
+        <span class="invoice-summary__label">{{ item.label }}</span>
+        <span class="invoice-summary__value">{{ item.count }}</span>
+        <span class="invoice-summary__count">{{ item.total|taka }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <form class="filters" method="get" action="" role="search">
+    <div class="filters__search">
+      <label class="filters__search-label" for="invoice-q">Search invoices</label>
+      <input class="filters__search-input" id="invoice-q" type="search" name="q"
+             value="{{ query }}" placeholder="Invoice number or customer…">
+    </div>
+    <div class="finance-filter">
+      <label class="finance-filter__label" for="invoice-status">Status</label>
+      <select class="field__input finance-filter__control" id="invoice-status" name="status">
+        <option value="">All statuses</option>
+        {% for item in summary %}
+          <option value="{{ item.value }}"{% if item.active %} selected{% endif %}>{{ item.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filters__actions">
+      <button type="submit" class="btn btn--primary">Apply</button>
+      <a class="btn btn--ghost" href="?">Reset</a>
+    </div>
+  </form>
+
+  {% if invoices %}
+    <div class="invoice-total-bar">
+      <span class="invoice-total-bar__label">
+        {{ totals.count }} invoice{{ totals.count|pluralize }}{% if selected_status or query %} (filtered){% endif %}
+      </span>
+      <span class="invoice-total-bar__value">{{ totals.total|taka }}</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Invoices</caption>
+        <thead>
+          <tr>
+            <th scope="col">Invoice</th>
+            <th scope="col">Customer</th>
+            <th scope="col" class="hide-mobile">Issued</th>
+            <th scope="col" class="hide-mobile">Due</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="table__th--num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for invoice in invoices %}
+            <tr>
+              <td data-label="Invoice">
+                <a class="invoice-number" href="{% url 'finance:invoice_detail' invoice.pk %}">{{ invoice.number }}</a>
+              </td>
+              <td data-label="Customer" class="table__cell--primary">
+                {{ invoice.customer.company|default:invoice.customer.name }}
+              </td>
+              <td data-label="Issued" class="hide-mobile">{{ invoice.issued_on|dmy }}</td>
+              <td data-label="Due" class="hide-mobile">{{ invoice.due_on|dmy }}</td>
+              <td data-label="Status">{% include "partials/_badge.html" with value=invoice.status %}</td>
+              <td data-label="Total" class="table__cell--num invoice-amount">{{ invoice.total|taka }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+
+  {% else %}
+    {% if selected_status or query %}
+      {% include "partials/_empty.html" with title="No invoices match these filters" message="Try another status or clear the search." action_label="Clear filters" action_url="/finance/invoices/" secondary_label="New invoice" secondary_url="/finance/invoices/new/" %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No invoices yet" message="Create your first invoice — sending it raises the receivable." action_label="New invoice" action_url="/finance/invoices/new/" %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

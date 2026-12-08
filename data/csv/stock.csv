@@ -1,0 +1,4 @@
+name,sku,quantity,reorder_level,location,status,supplier
+LED Panel Light 40W,EG-001,180,40,Dhaka Central Warehouse,IN_STOCK,Shenzhen Guanghua Electronics Co.
+Woven Cotton Fabric 60 inch,TX-001,35,150,Dhaka Central Warehouse,LOW_STOCK,Guangzhou Textile Group
+Stainless Steel Pressure Cooker 5L,HM-001,0,20,Sylhet Depot,OUT_OF_STOCK,Chattogram Trading House

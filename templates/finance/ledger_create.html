@@ -1,0 +1,50 @@
+{% extends "finance/_base.html" %}
+
+{% block title %}New ledger entry · B2B Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'finance:ledger_list' %}">General ledger</a>
+    <span aria-hidden="true">/</span>
+    <span>New entry</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page finance-page--narrow">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">New ledger entry</h1>
+      <p class="finance-subtitle">
+        This form posts through <code>finance.services.post_ledger()</code>.
+        Amounts must be greater than zero.
+      </p>
+    </div>
+  </header>
+
+  <form class="finance-card finance-form" method="post" action="" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">
+        <strong>Could not save this entry.</strong>
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="finance-form__grid">
+      {% include "partials/_field.html" with field=form.type %}
+      {% include "partials/_field.html" with field=form.amount %}
+      {% include "partials/_field.html" with field=form.date %}
+      {% include "partials/_field.html" with field=form.counterparty %}
+    </div>
+    {% include "partials/_field.html" with field=form.description %}
+
+    <div class="finance-form__actions">
+      <button type="submit" class="btn btn--primary">Post entry</button>
+      <a class="btn btn--ghost" href="{% url 'finance:ledger_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

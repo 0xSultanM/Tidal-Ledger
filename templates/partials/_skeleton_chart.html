@@ -1,0 +1,16 @@
+{% comment %}
+Component: .skeleton (chart/widget loading state — 02 §4.5/§6)
+Context vars:
+  label — optional screen-reader text (default "Loading chart…")
+  lines — optional number of shimmer bars (default 3, capped by the loop)
+Renders server-side skeleton blocks; WP-0.4 JS swaps in the real partial and
+stops when data arrives (>4s shows Retry). Height matches .chart-card.
+Example:
+  {% include "partials/_skeleton_chart.html" %}
+{% endcomment %}
+<div class="skeleton skeleton--chart" role="status" aria-live="polite" data-skeleton>
+  <span class="skeleton__sr">{{ label|default:"Loading chart…" }}</span>
+  <span class="skeleton__bar skeleton__bar--60" aria-hidden="true"></span>
+  <span class="skeleton__bar skeleton__bar--80" aria-hidden="true"></span>
+  <span class="skeleton__bar skeleton__bar--40" aria-hidden="true"></span>
+</div>

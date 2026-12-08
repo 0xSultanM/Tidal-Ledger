@@ -1,0 +1,129 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}Send log · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'automation:job_list' %}">Job progress</a>
+  <a class="btn btn--primary" href="{% url 'automation:campaign_list' %}">Campaigns</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Send log</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-page">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Marketing · K9</p>
+      <h1 class="automation-head__title">Send log</h1>
+      <p class="automation-head__subtitle">
+        {{ total_count }} batch{{ total_count|pluralize }} in this view.
+        {{ queued_count }} waiting for the worker. Counts come from the
+        per-message evidence trail.
+      </p>
+    </div>
+    <div class="automation-head__actions">
+      <a class="btn btn--secondary" href="{{ export_url }}">Export CSV</a>
+    </div>
+  </header>
+
+  <div class="automation-counts" aria-label="Send log summary">
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ summary.jobs }}</span>
+      <span class="automation-counts__label">Batches</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ summary.sent }}</span>
+      <span class="automation-counts__label">Messages sent</span>
+    </span>
+    <span class="automation-counts__item">
+      <span class="automation-counts__value">{{ summary.failed }}</span>
+      <span class="automation-counts__label">Failed</span>
+    </span>
+  </div>
+
+  <form class="automation-filters" method="get" action="{% url 'automation:log_list' %}" role="search">
+    <div class="field automation-filters__field">
+      <label class="field__label" for="log-search">Campaign or kind</label>
+      <input class="field__input" id="log-search" type="search" name="q" value="{{ query }}" placeholder="Search batches…">
+    </div>
+    <div class="field automation-filters__field">
+      <label class="field__label" for="log-status-filter">Status</label>
+      <select class="field__input" id="log-status-filter" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_options %}
+          <option value="{{ value }}"{% if status_selected == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field automation-filters__field">
+      <label class="field__label" for="log-campaign-filter">Campaign</label>
+      <select class="field__input" id="log-campaign-filter" name="campaign">
+        <option value="">All campaigns</option>
+        {% for campaign in campaign_options %}
+          <option value="{{ campaign.pk }}"{% if campaign_selected == campaign.pk|stringformat:"s" %} selected{% endif %}>{{ campaign.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="automation-filters__actions">
+      <button type="submit" class="btn btn--secondary">Apply</button>
+      {% if has_filters %}
+        <a class="btn btn--ghost" href="{% url 'automation:log_list' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if jobs %}
+    <div class="table-wrap">
+      <table class="table automation-table">
+        <caption class="sr-only">Send log, newest batch first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Job</th>
+            <th scope="col">Campaign</th>
+            <th scope="col">Channel</th>
+            <th scope="col">Status</th>
+            <th scope="col">Sent / failed</th>
+            <th scope="col">Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td data-label="Job" class="table__cell--primary">
+                <a class="automation-campaign-link" href="{% url 'automation:job_detail' job.pk %}">Job #{{ job.pk }}</a>
+                <span class="automation-campaign-meta">{{ job.kind }} · {{ job.get_status_display }}</span>
+              </td>
+              <td data-label="Campaign">
+                {% if job.campaign %}{{ job.campaign.name }}{% else %}<span class="text-muted">—</span>{% endif %}
+              </td>
+              <td data-label="Channel">
+                {% if job.payload.channel %}{{ job.payload.channel }}{% else %}<span class="text-muted">—</span>{% endif %}
+              </td>
+              <td data-label="Status">{% include "partials/_badge.html" with value=job.status %}</td>
+              <td data-label="Sent / failed">
+                <span class="automation-campaign-meta">{{ job.ok_count }} sent · {{ job.fail_count }} failed</span>
+                <span class="automation-campaign-meta">of {{ job.payload.count|default:0 }} recipient{{ job.payload.count|default:0|pluralize }}</span>
+              </td>
+              <td data-label="Created">{{ job.created_at|dmy }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% if has_filters %}
+      {% include "partials/_empty.html" with title="No batches match" message="Try a different campaign, kind or status." %}
+    {% else %}
+      {% include "partials/_empty.html" with title="No sends yet" message="Queue a campaign with “Send now” and run the worker to fill the log." %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load ui %}
+{% comment %}Support §7.5 — pending-customer list for a friendly nudge.{% endcomment %}
+<section class="dash-card" data-widget="pending-customer">
+  <header class="dash-card__head">
+    <h2 class="dash-card__title">Pending customer</h2>
+    <a class="dash-card__link" href="{% url 'support:ticket_list' %}?status=WAITING_CUSTOMER">View all →</a>
+  </header>
+  {% if pending_threads %}
+    <ul class="dash-list">
+      {% for ticket in pending_threads %}
+        <li>
+          <a class="dash-list__row" href="{% url 'support:ticket_detail' ticket.pk %}">
+            <span class="dash-list__main">
+              <span class="dash-list__title">{{ ticket.title }}</span>
+              <span class="dash-list__sub">{{ ticket.customer.name }} · updated {{ ticket.updated_at|date:"d/m H:i" }}</span>
+            </span>
+            {% include "partials/_badge.html" with value=ticket.status %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "partials/_empty.html" with title="No threads waiting" message="Every customer has replied or is resolved." action_label="Open inbox" action_url="/support/" %}
+  {% endif %}
+</section>

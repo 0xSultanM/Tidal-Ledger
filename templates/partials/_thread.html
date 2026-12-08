@@ -1,0 +1,39 @@
+{% comment %}
+Component: .thread — ticket conversation timeline (02 §4.9)
+Context vars:
+  messages — list of dicts:
+             {"kind": "staff"|"customer"|"system"|"note",
+              "author": "Nusrat Jahan", "initials": "NJ",
+              "source": "WHATSAPP" (optional), "when": "08/12 · 10:42",
+              "body": "..."}
+Staff replies are right-aligned teal; customer messages left/gray; system
+events are centred meta lines. Newest message last.
+Example:
+  {% include "partials/_thread.html" with messages=ticket_messages %}
+{% endcomment %}
+<ol class="thread" aria-label="Conversation">
+  {% for msg in messages %}
+    {% if msg.kind == "system" %}
+      <li class="thread__system">
+        <span class="thread__system-line" aria-hidden="true"></span>
+        <span class="thread__system-text">{{ msg.body }}</span>
+        <span class="thread__system-line" aria-hidden="true"></span>
+      </li>
+    {% else %}
+      <li class="thread__item thread__item--{{ msg.kind|default:'customer' }}">
+        <div class="thread__meta">
+          <span class="thread__avatar" aria-hidden="true">{{ msg.initials|default:msg.author|slice:":1" }}</span>
+          <span class="thread__author">{{ msg.author }}</span>
+          {% if msg.source %}<span class="thread__source">{{ msg.source }}</span>{% endif %}
+          <time class="thread__time">{{ msg.when }}</time>
+        </div>
+        <div class="thread__bubble">
+          {% if msg.kind == "note" %}<span class="thread__note-tag">Internal note</span>{% endif %}
+          <p class="thread__body">{{ msg.body|linebreaksbr }}</p>
+        </div>
+      </li>
+    {% endif %}
+  {% empty %}
+    <li class="thread__system"><span class="thread__system-text">No messages yet.</span></li>
+  {% endfor %}
+</ol>

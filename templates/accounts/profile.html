@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Profile &amp; settings · B2B Business Manager{% endblock %}
+{% block page_class %}page-profile{% endblock %}
+
+{% block content %}
+  <div class="flex flex-col items-center">
+    <section class="modal modal--static" aria-labelledby="profile-title">
+      <div class="modal__panel">
+        <div class="modal__head">
+          <div>
+            <h1 class="modal__title" id="profile-title">Profile &amp; settings</h1>
+            <p class="text-muted mt-2">Update the name and phone number on your account.</p>
+          </div>
+        </div>
+
+        <div class="modal__body">
+          {% if form.errors %}
+            <div class="form-errors" role="alert">
+              <strong>Please fix the errors below.</strong>
+              <ul>
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                {% for field in form %}
+                  {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <div class="field">
+            <span class="field__label">Email</span>
+            <p class="text-muted">{{ user.email }}</p>
+            <p class="field__help">Your email is used to sign in and cannot be changed here.</p>
+          </div>
+
+          <form method="post" action="{% url 'accounts:profile_edit' %}">
+            {% csrf_token %}
+            {% include "partials/_field.html" with field=form.name %}
+            {% include "partials/_field.html" with field=form.phone %}
+            <button class="btn btn--primary w-full" type="submit">Save changes</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}

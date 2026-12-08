@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'support:portal_home' %}">Back to portal</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'support:portal_home' %}">Customer portal</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'support:my_tickets' %}">My tickets</a>
+    <span aria-hidden="true">/</span>
+    <span>New ticket</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="support-page support-form-page">
+
+  <header class="support-head">
+    <div>
+      <p class="support-head__eyebrow">Customer portal</p>
+      <h1 class="support-head__title">Create a ticket</h1>
+      <p class="support-head__subtitle">Tell us what happened and our support team will reply on this thread.</p>
+    </div>
+  </header>
+
+  {% if no_customer %}
+    <section class="card" role="alert">
+      <h2 class="support-panel__title">Account not linked</h2>
+      <p class="text-muted">
+        Your login is not linked to a customer record yet, so we cannot attach a
+        ticket to your account. Please contact our support team and we will connect
+        your login for you.
+      </p>
+      <div class="support-head__actions">
+        <a class="btn btn--secondary" href="{% url 'support:portal_home' %}">Back to portal</a>
+      </div>
+    </section>
+  {% else %}
+    <form class="support-form" method="post" action="{% url 'support:portal_ticket_create' %}" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% include "partials/_field.html" with field=form.title %}
+      {% include "partials/_field.html" with field=form.description %}
+      <div class="support-head__actions">
+        <button type="submit" class="btn btn--primary">Submit ticket</button>
+        <a class="btn btn--ghost" href="{% url 'support:portal_home' %}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+
+</div>
+{% endblock %}

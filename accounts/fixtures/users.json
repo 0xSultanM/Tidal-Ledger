@@ -1,0 +1,72 @@
+[
+  {
+    "model": "accounts.user",
+    "fields": {
+      "email": "manager@b2bdemo.com",
+      "name": "Ayesha Siddiqua",
+      "phone": "+8801711001101",
+      "role": "MANAGER",
+      "password": "pbkdf2_sha256$1000000$2SF0ECsirgrobtWo4YVzQB$ccvJwaUNQNqoUl+ag3zbjoHykUDuEyNQRc1tsAlnync=",
+      "is_active": true,
+      "is_staff": true,
+      "is_superuser": false,
+      "customer": null
+    }
+  },
+  {
+    "model": "accounts.user",
+    "fields": {
+      "email": "hr@b2bdemo.com",
+      "name": "Tanvir Ahmed",
+      "phone": "+8801711001102",
+      "role": "HR_FINANCE",
+      "password": "pbkdf2_sha256$1000000$2SF0ECsirgrobtWo4YVzQB$ccvJwaUNQNqoUl+ag3zbjoHykUDuEyNQRc1tsAlnync=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "customer": null
+    }
+  },
+  {
+    "model": "accounts.user",
+    "fields": {
+      "email": "support@b2bdemo.com",
+      "name": "Fahim Hassan",
+      "phone": "+8801711001103",
+      "role": "SUPPORT",
+      "password": "pbkdf2_sha256$1000000$2SF0ECsirgrobtWo4YVzQB$ccvJwaUNQNqoUl+ag3zbjoHykUDuEyNQRc1tsAlnync=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "customer": null
+    }
+  },
+  {
+    "model": "accounts.user",
+    "fields": {
+      "email": "marketing@b2bdemo.com",
+      "name": "Sadia Islam",
+      "phone": "+8801711001104",
+      "role": "MARKETING",
+      "password": "pbkdf2_sha256$1000000$2SF0ECsirgrobtWo4YVzQB$ccvJwaUNQNqoUl+ag3zbjoHykUDuEyNQRc1tsAlnync=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "customer": null
+    }
+  },
+  {
+    "model": "accounts.user",
+    "fields": {
+      "email": "rafiq@rahmantraders.com.bd",
+      "name": "Md. Rafiqul Islam",
+      "phone": "+8801812345601",
+      "role": "CUSTOMER",
+      "password": "pbkdf2_sha256$1000000$2SF0ECsirgrobtWo4YVzQB$ccvJwaUNQNqoUl+ag3zbjoHykUDuEyNQRc1tsAlnync=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "customer": null
+    }
+  }
+]

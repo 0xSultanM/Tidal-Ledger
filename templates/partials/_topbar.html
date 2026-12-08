@@ -1,0 +1,58 @@
+{% comment %}
+Topbar content (02 §2.1/§4.12): hamburger (drawer <1024px), page title,
+global jump-to-record search, user menu.  base.html wraps this in
+<header class="app-topbar"> and appends the {% block page_actions %} slots.
+Hooks for WP-0.4 JS: data-action="nav-toggle" and the native <details> menu.
+{% endcomment %}
+<div class="topbar__start">
+  <button class="topbar__menu icon-btn" type="button"
+          data-action="nav-toggle" aria-controls="app-sidebar" aria-expanded="false">
+    <svg class="nav__icon" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg>
+    <span class="sr-only">Open navigation</span>
+  </button>
+
+  <div class="topbar__heading">
+    <p class="topbar__eyebrow">B2B Manager</p>
+    <p class="topbar__title">{{ page_title|default:"Dashboard" }}</p>
+  </div>
+</div>
+
+{% if user.role != "CUSTOMER" %}
+<form class="topbar__search" role="search" action="{% url 'core:search' %}" method="get">
+  <div class="topbar__search-field">
+    <svg class="nav__icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+    <label class="sr-only" for="global-search">Search records</label>
+    <input id="global-search" name="q" type="search" autocomplete="off"
+           value="{{ request.GET.q|default:'' }}"
+           placeholder="Search customers, products, tickets…">
+  </div>
+</form>
+{% endif %}
+
+<div class="topbar__user">
+  {% if user.is_authenticated %}
+    <details class="user-menu">
+      <summary class="user-menu__trigger">
+        <span class="user-menu__avatar" aria-hidden="true">{{ user.name|default:user.email|slice:":1" }}</span>
+        <span class="user-menu__identity">
+          <span class="user-menu__name">{{ user.name|default:user.email }}</span>
+          <span class="user-menu__role">{{ user.get_role_display }}</span>
+        </span>
+        <svg class="nav__icon" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+        <span class="sr-only">Account menu</span>
+      </summary>
+      <div class="user-menu__panel">
+        <a class="user-menu__link" href="{% url 'accounts:profile_edit' %}">
+          <svg class="nav__icon" aria-hidden="true" focusable="false"><use href="#i-settings"></use></svg>
+          Profile &amp; settings
+        </a>
+        <a class="user-menu__link" href="{% url 'accounts:auth_logout' %}">
+          <svg class="nav__icon" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg>
+          Log out
+        </a>
+      </div>
+    </details>
+  {% else %}
+    <a class="user-menu__link" href="{% url 'accounts:auth_login' %}">Log in</a>
+  {% endif %}
+</div>

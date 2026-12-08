@@ -1,0 +1,86 @@
+{% load ui %}
+{% url 'supplychain:order_list' as orders_url %}
+{% if orders %}
+  <div class="table-wrap sc-board">
+    <table class="table">
+      <caption class="sr-only">Supply monitor: live shipments and pending orders</caption>
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Supplier</th>
+          <th scope="col">Region</th>
+          <th scope="col">ETA</th>
+          <th scope="col">Days overdue</th>
+          <th scope="col">Status</th>
+          <th scope="col">Update order</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr{% if order.days_overdue %} class="is-overdue"{% endif %}>
+            <td data-label="Order" class="table__cell--primary">
+              <a class="sc-link" href="{% url 'supplychain:order_detail' order.pk %}">{{ order.reference }}</a>
+              <span class="sc-meta-line">{{ order.get_kind_display }} · {{ order.amount|taka }}</span>
+            </td>
+            <td data-label="Supplier">{{ order.supplier.name }}</td>
+            <td data-label="Region">{{ order.region|default:"—" }}</td>
+            <td data-label="ETA">{{ order.expected_date|dmy|default:"—" }}</td>
+            <td data-label="Days overdue">
+              {% if order.days_overdue %}
+                <span class="badge badge--red">
+                  <span class="badge__dot" aria-hidden="true"></span>
+                  <span class="badge__label">{{ order.days_overdue }} day{{ order.days_overdue|pluralize }} overdue</span>
+                </span>
+              {% elif order.expected_date %}
+                {% if order.days_remaining == 0 %}
+                  <span class="sc-muted">Due today</span>
+                {% else %}
+                  <span class="sc-muted">In {{ order.days_remaining }} day{{ order.days_remaining|pluralize }}</span>
+                {% endif %}
+              {% else %}
+                <span class="sc-muted">—</span>
+              {% endif %}
+            </td>
+            <td data-label="Status">
+              {% include "partials/_badge.html" with value=order.status %}
+            </td>
+            <td data-label="Update">
+              {% if order.next_statuses %}
+                <details class="sc-update">
+                  <summary class="sc-update__summary">Update order</summary>
+                  <form class="sc-update__form" method="post" action="{% url 'supplychain:order_monitor' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="order" value="{{ order.pk }}">
+                    <input type="hidden" name="track" value="{{ track }}">
+                    <input type="hidden" name="region" value="{{ region }}">
+                    <div class="field sc-update__field">
+                      <label class="field__label" for="monitor-status-{{ order.pk }}">Next status</label>
+                      <select class="field__input" id="monitor-status-{{ order.pk }}" name="status">
+                        {% for option in order.next_statuses %}
+                          <option value="{{ option.value }}">{{ option.label }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="field sc-update__field">
+                      <label class="field__label" for="monitor-note-{{ order.pk }}">Note (optional)</label>
+                      <input class="field__input" id="monitor-note-{{ order.pk }}" type="text"
+                             name="note" maxlength="140" autocomplete="off"
+                             placeholder="e.g. Customs cleared">
+                    </div>
+                    <div class="sc-update__actions">
+                      <button type="submit" class="btn btn--primary">Save update</button>
+                    </div>
+                  </form>
+                </details>
+              {% else %}
+                <span class="sc-muted">No further steps</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "partials/_empty.html" with title="No orders on this track" message="Nothing is in transit for this region right now. Switch track or region, or raise a new supply order." action_label="View supply orders" action_url=orders_url %}
+{% endif %}

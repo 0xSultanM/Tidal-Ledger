@@ -1,0 +1,13 @@
+{% comment %}
+Component: .badge — 8px dot + text label, never color-only (02 §4.4)
+Context vars:
+  value — enum-like status string, e.g. "IN_PROGRESS", "LOW_STOCK"
+Colour comes from core.templatetags.ui.badge_class (02 §3.3 table).
+Example:
+  {% include "partials/_badge.html" with value=ticket.status %}
+{% endcomment %}
+{% load ui %}
+<span class="badge {{ value|badge_class }}" title="{{ value|dot_label }}">
+  <span class="badge__dot" aria-hidden="true"></span>
+  <span class="badge__label">{{ value|dot_label }}</span>
+</span>

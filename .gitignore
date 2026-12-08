@@ -1,0 +1,32 @@
+# Local database (disposable; rebuild with `manage.py migrate`)
+db.sqlite3*
+# The committed golden demo DB is the only exception (produced in WP-5.4)
+!data/demo/db.sqlite3
+
+# Backups (keep the directory placeholder only)
+backups/*
+!backups/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local environment
+.env
+
+# Collected static / frontend tooling
+staticfiles/
+node_modules/
+e2e/.auth/
+test-results/
+playwright-report/
+
+# OS noise
+.DS_Store
+# Clean export folder for GitHub (see chat notes)
+/B2Bapp/
+
+# graphify knowledge graph (local analysis artifact)
+/graphify-out/

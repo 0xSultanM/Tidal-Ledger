@@ -1,0 +1,22 @@
+{
+  "MANAGER": {
+    "email": "manager@b2bdemo.com",
+    "password": "Demo12345!"
+  },
+  "HR_FINANCE": {
+    "email": "hr@b2bdemo.com",
+    "password": "Demo12345!"
+  },
+  "SUPPORT": {
+    "email": "support@b2bdemo.com",
+    "password": "Demo12345!"
+  },
+  "MARKETING": {
+    "email": "marketing@b2bdemo.com",
+    "password": "Demo12345!"
+  },
+  "CUSTOMER": {
+    "email": "rafiq@rahmantraders.com.bd",
+    "password": "Demo12345!"
+  }
+}

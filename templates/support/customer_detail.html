@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}{{ page_title }} · Customer 360{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}">{% endblock %}
+
+{% block page_actions %}
+  {% if can_create_ticket %}
+    <a class="btn btn--primary" href="{% url 'support:ticket_create' %}?customer={{ customer.pk }}">Create ticket for this customer</a>
+  {% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'support:customer_list' %}">Customers</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ customer.company|default:customer.name }}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="support-page">
+
+  <header class="support-head">
+    <div>
+      <p class="support-head__eyebrow">Customer 360</p>
+      <h1 class="support-head__title">{{ customer.company|default:customer.name }}</h1>
+      <p class="support-head__subtitle">
+        {{ customer.name }}
+        {% if customer.area %} · {{ customer.area }}{% endif %}
+        · customer since {{ customer.since|dmy }}
+      </p>
+      <div class="customer-flags">
+        {% if loyal %}
+          <span class="badge badge--green">
+            <span class="badge__dot" aria-hidden="true"></span>
+            <span class="badge__label">Loyal customer</span>
+          </span>
+        {% else %}
+          <span class="badge badge--gray">
+            <span class="badge__dot" aria-hidden="true"></span>
+            <span class="badge__label">Not yet loyal</span>
+          </span>
+        {% endif %}
+        {% if customer.is_active %}
+          <span class="badge badge--teal">
+            <span class="badge__dot" aria-hidden="true"></span>
+            <span class="badge__label">Active</span>
+          </span>
+        {% else %}
+          <span class="badge badge--gray">
+            <span class="badge__dot" aria-hidden="true"></span>
+            <span class="badge__label">Inactive</span>
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="support-head__actions">
+      <a class="btn btn--secondary" href="{% url 'support:customer_list' %}">Back to directory</a>
+    </div>
+  </header>
+
+  {% if customer.notes %}
+    <section class="support-panel">
+      <h2 class="support-panel__title">Notes</h2>
+      <p class="support-panel__hint">{{ customer.notes }}</p>
+    </section>
+  {% endif %}
+
+  <div class="customer-360">
+    <section class="support-panel customer-360__main" aria-labelledby="purchase-history-title">
+      <h2 class="support-panel__title" id="purchase-history-title">Purchase history</h2>
+      <p class="support-panel__hint">Invoices issued to this customer, newest first.</p>
+      {% if invoices %}
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="sr-only">Latest invoices for {{ customer.name }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Invoice</th>
+                <th scope="col">Date</th>
+                <th scope="col" class="table__th--num">Total</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for invoice in invoices %}
+                <tr>
+                  <td data-label="Invoice" class="table__cell--primary">
+                    {% if can_view_invoices %}
+                      <a class="support-ticket-link" href="{% url 'finance:invoice_detail' invoice.pk %}">{{ invoice.number }}</a>
+                    {% else %}
+                      <span class="table__primary">{{ invoice.number }}</span>
+                    {% endif %}
+                  </td>
+                  <td data-label="Date">{{ invoice.issued_on|dmy }}</td>
+                  <td data-label="Total" class="table__cell--num">{{ invoice.total|taka }}</td>
+                  <td data-label="Status">{% include "partials/_badge.html" with value=invoice.status %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">No invoices yet.</p>
+      {% endif %}
+    </section>
+
+    <div class="customer-360__side">
+      <section class="support-panel" aria-labelledby="open-tickets-title">
+        <h2 class="support-panel__title" id="open-tickets-title">Open tickets</h2>
+        <p class="support-panel__hint">New, open, in-progress and waiting-customer tickets.</p>
+        {% if tickets %}
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Open tickets for {{ customer.name }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Ticket</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Age</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ticket in tickets %}
+                  <tr>
+                    <td data-label="Ticket" class="table__cell--primary">
+                      {% if can_create_ticket %}
+                        <a class="support-ticket-link" href="{% url 'support:ticket_detail' ticket.pk %}">{{ ticket.title }}</a>
+                      {% else %}
+                        <span class="table__primary">{{ ticket.title }}</span>
+                      {% endif %}
+                      <span class="support-ticket-id">#{{ ticket.pk }}{% if ticket.assigned_to %} · {{ ticket.assigned_to.name }}{% else %} · unassigned{% endif %}</span>
+                    </td>
+                    <td data-label="Status">{% include "partials/_badge.html" with value=ticket.status %}</td>
+                    <td data-label="Age">{{ ticket.created_at|timesince }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">No open tickets — all clear.</p>
+        {% endif %}
+      </section>
+
+      <section class="support-panel" aria-labelledby="deals-title">
+        <h2 class="support-panel__title" id="deals-title">Sales deals</h2>
+        <p class="support-panel__hint">Pipeline opportunities for this customer.</p>
+        {% if deals %}
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Sales deals for {{ customer.name }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Deal</th>
+                  <th scope="col">Stage</th>
+                  <th scope="col" class="table__th--num">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for deal in deals %}
+                  <tr>
+                    <td data-label="Deal" class="table__cell--primary">
+                      {% if can_view_pipeline %}
+                        <a class="support-ticket-link" href="{% url 'sales:opportunity_detail' deal.pk %}">{{ deal.title }}</a>
+                      {% else %}
+                        <span class="table__primary">{{ deal.title }}</span>
+                      {% endif %}
+                      <span class="support-ticket-id">Close {{ deal.expected_close_date|dmy }}</span>
+                    </td>
+                    <td data-label="Stage">{% include "partials/_badge.html" with value=deal.stage %}</td>
+                    <td data-label="Amount" class="table__cell--num">{{ deal.amount|taka }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">No sales deals yet.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

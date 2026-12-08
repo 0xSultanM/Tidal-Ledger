@@ -1,0 +1,39 @@
+{% load ui %}
+{% comment %}
+HR §7.5 — budget vs actual top three overruns.  Spend is matched with the same
+ledger rule as ``finance.services.budget_spent``; over-budget rows are flagged
+red and sorted first.
+{% endcomment %}
+<section class="dash-card" data-widget="budgets">
+  <header class="dash-card__head">
+    <div>
+      <h2 class="dash-card__title">Budget vs actual</h2>
+      <p class="dash-card__meta">Top overruns this month</p>
+    </div>
+    <a class="dash-card__link" href="{% url 'finance:budget_list' %}">View all →</a>
+  </header>
+  {% if budgets %}
+    <ul class="dash-list">
+      {% for budget in budgets %}
+        <li>
+          <a class="dash-list__row" href="{% url 'finance:budget_list' %}">
+            <span class="dash-list__main">
+              <span class="dash-list__title">{{ budget.category }}</span>
+              <span class="dash-list__sub">
+                Spent {{ budget.spent|taka }} of {{ budget.amount|taka }} · {{ budget.pct }}%
+                {% if budget.is_over %} · over by {{ budget.over|taka }}{% endif %}
+              </span>
+            </span>
+            {% if budget.is_over %}
+              {% include "partials/_badge.html" with value="OVERDUE" %}
+            {% else %}
+              {% include "partials/_badge.html" with value="IN_STOCK" %}
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "partials/_empty.html" with title="No budgets this month" message="Create a category budget to compare it with actual spend." action_label="Open budgets" action_url="/finance/budgets/" %}
+  {% endif %}
+</section>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Shared sales shell (WP-3.2). Loads the sanctioned per-app stylesheet
+(03 §2.5 rule 4) so pipeline styles never leak into other apps.
+{% endcomment %}
+
+{% block page_class %}app-sales{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/sales.css' %}">{% endblock %}

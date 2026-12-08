@@ -1,0 +1,36 @@
+{% extends "dashboard/_base.html" %}
+{% block layout_id %}customer{% endblock %}
+
+{% block primary_action %}
+  <a class="btn btn--primary" href="{% url 'support:portal_ticket_create' %}">Create a ticket</a>
+{% endblock %}
+
+{% block dashboard_content %}
+  <div class="dash-grid">
+    {# §7.1 — active offers / campaign cards #}
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_offers.html" %}
+    </div>
+
+    {# §7.2 — "Need help?" primary CTA #}
+    <div class="dash-span-12">
+      <div class="dash-card flex flex-wrap items-center justify-between gap-3" data-widget="help-cta">
+        <div>
+          <h2 class="dash-card__title">Need help?</h2>
+          <p class="dash-list__sub">Open a ticket and our support team will reply here.</p>
+        </div>
+        <a class="btn btn--primary" href="{% url 'support:portal_ticket_create' %}">Create a ticket</a>
+      </div>
+    </div>
+
+    {# §7.3 — my tickets with status badges #}
+    <div class="dash-span-7">
+      {% include "dashboard/widgets/_my_tickets.html" %}
+    </div>
+
+    {# §7.4 — recent purchase summary #}
+    <div class="dash-span-5">
+      {% include "dashboard/widgets/_purchase_summary.html" %}
+    </div>
+  </div>
+{% endblock %}

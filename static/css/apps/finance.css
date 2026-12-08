@@ -1,0 +1,363 @@
+/* ==========================================================================
+   finance.css — ledger, budgets and cash flow (WP-2.2 / H2–H4)
+   Feature styles only; every colour, space and radius comes from the tokens
+   in app.css (03 §2.5). Loaded after components.css by templates/finance/.
+   ========================================================================== */
+
+.app-finance { background: var(--bg); }
+
+.finance-page {
+  display: grid;
+  gap: var(--s-4);
+}
+.finance-page--narrow { max-width: 760px; }
+
+.finance-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.finance-title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-lg);
+  line-height: var(--lh-snug);
+}
+.finance-subtitle {
+  max-width: 72ch;
+  margin: var(--s-1) 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-base);
+}
+.finance-head__action { display: none; }
+
+.finance-filters { margin-bottom: 0; }
+.finance-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 132px;
+}
+.finance-filter__label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.finance-filter__control {
+  width: auto;
+  min-width: 132px;
+  min-height: var(--tap);
+}
+.finance-chips { margin: calc(-1 * var(--s-2)) 0 var(--s-1); }
+
+.finance-table-wrap { background: var(--surface); border-radius: var(--r-md); }
+.finance-table__foot { display: table-footer-group; }
+.finance-table__foot td {
+  border-top: 2px solid var(--line);
+  font-weight: 700;
+  background: var(--surface-2);
+}
+.finance-totals__label { color: var(--ink-900); font-weight: 700; }
+@media (max-width: 767px) {
+  .finance-table__foot { display: block; }
+}
+
+.finance-net {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+}
+.finance-net__label { color: var(--ink-900); font-weight: 600; }
+.finance-net__value {
+  color: var(--accent);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+.finance-net__value--negative { color: var(--danger); }
+
+.finance-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.finance-card {
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.finance-card__head { margin-bottom: var(--s-3); }
+.finance-card__title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.finance-card__meta {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+.finance-form { display: grid; gap: var(--s-4); }
+.finance-form--inline { box-shadow: none; }
+.finance-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+.finance-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.budget-list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.budget-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.budget-row--over {
+  border-color: var(--danger);
+  box-shadow: inset var(--bar-w) 0 0 var(--danger);
+}
+.budget-row__main {
+  display: grid;
+  flex: 1 1 260px;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.budget-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.budget-row__title {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.budget-row__meta,
+.budget-row__figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.budget-row__action { flex: none; }
+
+.budget-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+}
+.budget-bar::-webkit-progress-bar {
+  background: var(--surface-2);
+  border-radius: var(--r-full);
+}
+.budget-bar::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: var(--r-full);
+}
+.budget-bar::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: var(--r-full);
+}
+.budget-bar--over::-webkit-progress-value { background: var(--danger); }
+.budget-bar--over::-moz-progress-bar { background: var(--danger); }
+
+.finance-num--negative { color: var(--danger); }
+
+/* Ledger amounts: two desktop columns, one merged "Amount" field on mobile. */
+.table th.finance-amount-mobile,
+.table td.finance-amount-mobile { display: none; }
+.finance-amount {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.finance-amount--in { color: var(--success); }
+.finance-amount--out { color: var(--danger); }
+@media (max-width: 767px) {
+  .table th.finance-amount-col,
+  .table td.finance-amount-col { display: none; }
+  .table td.finance-amount-mobile { display: grid; }
+}
+
+.finance-danger-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: var(--bar-w) solid var(--danger);
+  border-radius: var(--r-md);
+}
+.finance-danger-zone__text {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 768px) {
+  .finance-head__action { display: inline-flex; }
+  .finance-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .finance-form__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finance-page { gap: var(--s-5); }
+}
+/* ==========================================================================
+   Payables / receivables aging (WP-2.6 — H5/H6)
+   Bucket cards, overdue rows, record-payment drawer. Overdue keeps the shared
+   `.is-overdue` hook (components.css renders the 4 px bar on mobile cards);
+   the desktop rule below moves the same bar onto the first table cell.
+   ========================================================================== */
+
+.aging-buckets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.aging-bucket {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.aging-bucket__label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.aging-bucket__amount {
+  color: var(--ink-900);
+  font-family: var(--font-num);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.aging-bucket__count {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+.aging-open-total {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.aging-open-total strong { color: var(--ink-900); }
+
+.aging-row.is-overdue { box-shadow: inset var(--bar-w) 0 0 var(--danger); }
+.aging-table .aging-row.is-overdue td:first-child { border-left: 0; }
+
+.aging-amount {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.aging-amount__note {
+  display: block;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.aging-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.aging-actions__form { display: inline-flex; margin: 0; }
+
+.aging-donut .chart-card__data { border-top: 1px solid var(--line); }
+
+.aging-drawer__party {
+  margin: 0 0 var(--s-2);
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.aging-drawer__facts {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-4);
+}
+.aging-drawer__facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.aging-drawer__facts dt {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.aging-drawer__facts dd {
+  margin: 0;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.aging-drawer__hint {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 768px) {
+  .aging-buckets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .aging-table .aging-row.is-overdue td:first-child {
+    border-left: var(--bar-w) solid var(--danger);
+  }
+}

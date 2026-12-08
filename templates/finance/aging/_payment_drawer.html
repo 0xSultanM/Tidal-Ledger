@@ -1,0 +1,45 @@
+{% load ui %}
+{% comment %}
+Record-payment drawer for one row (02 §4.8): a centred `.modal` on desktop and
+the same panel becomes a bottom `.sheet` under 768px. Posts to the finance
+service layer; the page-level script upgrades it to a fetch + row swap.
+{% endcomment %}
+<div class="modal" id="pay-{{ kind }}-{{ row.item.pk }}" hidden data-modal>
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="pay-{{ kind }}-{{ row.item.pk }}-title">
+    <div class="modal__handle" aria-hidden="true"></div>
+    <header class="modal__head">
+      <h2 class="modal__title" id="pay-{{ kind }}-{{ row.item.pk }}-title">Record payment</h2>
+      <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
+    </header>
+    <form method="post"
+          action="{% if kind == 'payable' %}{% url 'finance:payable_mark_paid' row.item.pk %}{% else %}{% url 'finance:receivable_mark_paid' row.item.pk %}{% endif %}"
+          data-payment-form data-aging-kind="{{ kind }}" data-aging-row-id="{{ row.item.pk }}">
+      {% csrf_token %}
+      <div class="modal__body">
+        <p class="aging-drawer__party">{{ row.party }}</p>
+        <dl class="aging-drawer__facts">
+          <div><dt>Outstanding</dt><dd>{% if kind == 'payable' %}{{ row.item.amount|taka }}{% else %}{{ row.outstanding|taka }}{% endif %}</dd></div>
+          <div><dt>Due</dt><dd>{{ row.item.due_date|dmy }}</dd></div>
+          <div><dt>Status</dt><dd>{{ row.status_label }}</dd></div>
+        </dl>
+        <div class="field">
+          <label class="field__label" for="pay-amount-{{ kind }}-{{ row.item.pk }}">Amount (BDT)</label>
+          <input class="field__input" id="pay-amount-{{ kind }}-{{ row.item.pk }}"
+                 name="amount" type="number" step="0.01" min="0.01" inputmode="decimal"
+                 value="{% if kind == 'payable' %}{{ row.item.amount }}{% else %}{{ row.outstanding }}{% endif %}"
+                 data-aging-amount {% if kind == 'payable' %}readonly{% endif %} required>
+          {% if kind == 'payable' %}
+            <p class="aging-drawer__hint">Payables settle in full in this release. Partial payments are recorded against receivables.</p>
+          {% else %}
+            <p class="aging-drawer__hint">Partial amounts are allowed; the row moves to Partially paid until the balance reaches zero.</p>
+          {% endif %}
+        </div>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="btn btn--ghost" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn--primary">Record payment</button>
+      </footer>
+    </form>
+  </div>
+</div>

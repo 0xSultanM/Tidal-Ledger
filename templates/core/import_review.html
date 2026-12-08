@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Review {{ spec.label }} import · B2B Business Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'core:import_type' type_key=spec.key %}">Import {{ spec.label }}</a>
+    <span aria-hidden="true">/</span>
+    <span>Review</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <section aria-labelledby="review-title">
+    <h1 id="review-title">Review {{ spec.label }} import</h1>
+    <p class="text-muted mt-2">
+      {{ total_count }} row{{ total_count|pluralize }} checked:
+      {{ valid_count }} ready to save, {{ invalid_count }} with problems.
+      {% if update_count %}
+        {{ update_count }} of the ready rows update an existing record.
+      {% endif %}
+    </p>
+
+    <div class="flex flex-wrap gap-3 mt-4">
+      <div class="stat-card">
+        <span class="stat-card__label">Ready</span>
+        <span class="stat-card__value">{{ valid_count }}</span>
+        <span class="stat-card__hint">Rows that will be saved</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Problems</span>
+        <span class="stat-card__value">{{ invalid_count }}</span>
+        <span class="stat-card__hint">Rows that will be skipped</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Updates</span>
+        <span class="stat-card__value">{{ update_count }}</span>
+        <span class="stat-card__hint">Matched by {{ spec.natural_key }}</span>
+      </div>
+    </div>
+
+    <div class="table-wrap mt-4">
+      <table class="table">
+        <caption>Row-by-row validation</caption>
+        <thead>
+          <tr>
+            <th scope="col">Row</th>
+            <th scope="col">Record</th>
+            <th scope="col">Status</th>
+            <th scope="col">Action</th>
+            <th scope="col">Problems</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in results %}
+            <tr>
+              <td data-label="Row">{{ row.number }}</td>
+              <td data-label="Record" class="table__cell--primary">{{ row.label }}</td>
+              <td data-label="Status">
+                {% if row.ok %}
+                  <span class="badge badge--green">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">Ready</span>
+                  </span>
+                {% else %}
+                  <span class="badge badge--red">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">Error</span>
+                  </span>
+                {% endif %}
+              </td>
+              <td data-label="Action">
+                {% if row.ok %}
+                  {% if row.action == "update" %}Update existing{% else %}Create new{% endif %}
+                {% else %}
+                  Skipped
+                {% endif %}
+              </td>
+              <td data-label="Problems">
+                {% if row.errors %}
+                  <ul class="m-0">
+                    {% for error in row.errors %}
+                      <li class="text-sm">
+                        <strong>{{ error.column }}:</strong> {{ error.message }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-wrap gap-3 mt-4">
+      <form method="post"
+            action="{% url 'core:import_type' type_key=spec.key %}">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ token }}">
+        <button class="btn btn--primary" type="submit" name="action"
+                value="confirm" {% if not valid_count %}disabled{% endif %}>
+          Confirm import {{ valid_count }} valid row{{ valid_count|pluralize }}
+        </button>
+      </form>
+
+      <form method="post"
+            action="{% url 'core:import_type' type_key=spec.key %}">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ token }}">
+        <button class="btn btn--secondary" type="submit" name="action"
+                value="cancel">
+          Cancel
+        </button>
+      </form>
+
+      <a class="btn btn--ghost"
+         href="{% url 'core:import_type' type_key=spec.key %}">
+        Upload a different file
+      </a>
+    </div>
+
+    {% if not valid_count %}
+      {% include "partials/_empty.html" with title="Nothing is ready to import" message="Fix the errors above and upload the file again. No rows were saved." action_label="Upload a different file" action_url="/import/"|add:spec.key|add:"/" %}
+    {% endif %}
+  </section>
+{% endblock %}

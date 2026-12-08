@@ -1,0 +1,43 @@
+{% extends "dashboard/_base.html" %}
+{% block layout_id %}hr{% endblock %}
+
+{% block primary_action %}
+  <a class="btn btn--primary" href="{% url 'finance:invoice_create' %}">New invoice</a>
+{% endblock %}
+
+{% block dashboard_content %}
+  <div class="dash-grid">
+    {# §7.1 — payroll stat card + Run payroll #}
+    <div class="dash-span-5">
+      {% include "dashboard/widgets/_payroll_panel.html" %}
+    </div>
+
+    {# §7.2 — overdue receivables + payables due soon (one ranked block) #}
+    <div class="dash-span-7" data-widget="aging-lists">
+      <div class="dash-stack">
+        {% include "dashboard/widgets/_overdue_receivables.html" %}
+        {% include "dashboard/widgets/_payables_due.html" %}
+      </div>
+    </div>
+
+    {# §7.3 — monthly cash inflow/outflow #}
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_cashflow_chart.html" %}
+    </div>
+
+    {# §7.4 — invoice stats + New invoice #}
+    <div class="dash-span-7">
+      {% include "dashboard/widgets/_invoice_stats.html" %}
+    </div>
+
+    {# §7.5 — budget vs actual overruns #}
+    <div class="dash-span-5">
+      {% include "dashboard/widgets/_budget_list.html" %}
+    </div>
+
+    {# §7.6 — quick links #}
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_quick_links.html" %}
+    </div>
+  </div>
+{% endblock %}

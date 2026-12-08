@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Suppliers · B2B Business Manager{% endblock %}
+{% block page_class %}page-supplychain{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/supplychain.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'supplychain:supplier_edit' %}">New supplier</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Suppliers</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="supplychain">
+
+  <header class="sc-head">
+    <div>
+      <p class="sc-head__eyebrow">Supply chain</p>
+      <h1 class="sc-head__title">Suppliers</h1>
+      <p class="sc-head__subtitle">
+        {{ total_count }} supplier{{ total_count|pluralize }} tracked
+        {% if filters_count %}· {{ filters_count }} filter{{ filters_count|pluralize }} applied{% endif %}
+      </p>
+    </div>
+    <div class="sc-head__actions">
+      <a class="btn btn--secondary" href="{% url 'supplychain:order_list' %}">Supply orders</a>
+      <a class="btn btn--primary" href="{% url 'supplychain:supplier_edit' %}">New supplier</a>
+    </div>
+  </header>
+
+  {% include "partials/_filters.html" with q=query filters=filter_chips filters_count=filters_count export_url=export_url placeholder="Search by name, contact, phone or email…" %}
+
+  <form class="sc-filters" method="get" action="{% url 'supplychain:supplier_list' %}">
+    <input type="hidden" name="q" value="{{ query }}">
+    <div class="field sc-filter">
+      <label class="field__label" for="supplier-kind">Supplier kind</label>
+      <select class="field__input" id="supplier-kind" name="kind">
+        <option value="">All kinds</option>
+        {% for value, label in kind_choices %}
+          <option value="{{ value }}"{% if kind_filter == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field sc-filter">
+      <label class="field__label" for="supplier-active">Active status</label>
+      <select class="field__input" id="supplier-active" name="active">
+        <option value="">All suppliers</option>
+        <option value="active"{% if active_filter == "active" %} selected{% endif %}>Active only</option>
+        <option value="inactive"{% if active_filter == "inactive" %} selected{% endif %}>Inactive only</option>
+      </select>
+    </div>
+    <div class="sc-filter__actions">
+      <button type="submit" class="btn btn--secondary">Apply filters</button>
+      {% if filters_count %}
+        <a class="btn btn--ghost" href="{% url 'supplychain:supplier_list' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if suppliers %}
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Suppliers, 25 per page</caption>
+        <thead>
+          <tr>
+            <th scope="col">Supplier</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Country</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for supplier in suppliers %}
+            <tr>
+              <td data-label="Supplier" class="table__cell--primary">
+                <a class="sc-link" href="{% url 'supplychain:supplier_edit' supplier.pk %}">{{ supplier.name }}</a>
+                {% if supplier.email %}<span class="sc-meta-line">{{ supplier.email }}</span>{% endif %}
+              </td>
+              <td data-label="Contact">
+                {{ supplier.contact_person|default:"—" }}
+                {% if supplier.phone %}<span class="sc-meta-line">{{ supplier.phone }}</span>{% endif %}
+              </td>
+              <td data-label="Kind">{{ supplier.get_kind_display }}</td>
+              <td data-label="Country">{{ supplier.country|default:"—" }}</td>
+              <td data-label="Status">
+                {% if supplier.is_active %}
+                  <span class="badge badge--green">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">Active</span>
+                  </span>
+                {% else %}
+                  <span class="badge badge--gray">
+                    <span class="badge__dot" aria-hidden="true"></span>
+                    <span class="badge__label">Inactive</span>
+                  </span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% include "partials/_empty.html" with title=empty_title message=empty_message action_label=empty_action_label action_url=empty_action_url %}
+  {% endif %}
+
+</div>
+{% endblock %}

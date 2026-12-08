@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Authentication — split screen (Tidal Ledger plate on the left).
+   The plate is a generated artwork; see docs/design/tidal-ledger.md.
+   /* Mobile: artwork strip + form, top-aligned (no stretched empty band).
+   ≥1024px: 50 / 50 split, both columns viewport height. */
+   ========================================================================== */
+
+.page-login { background: var(--bg); }
+
+/* The login screen is its own shell: no app chrome. */
+.page-login .app-topbar,
+.page-login .app-sidebar,
+.page-login .app-drawer-backdrop,
+.page-login .bottom-nav,
+.page-login .skip-link {
+  display: none;
+}
+
+.page-login .app-main {
+  margin-left: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+.page-login .app-content {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.auth-aside {
+  display: block;
+  height: 168px;
+  position: relative;
+  overflow: hidden;
+  background: var(--nav-bg);
+}
+
+/* Absolutely positioned plate: fills the aside at any viewport aspect ratio
+   without a percentage-height chain (the artwork is decorative). On the
+   mobile strip, bias to the top so the FLOW wordmark and customs seal — not
+   the chart tail — are the visible slice. */
+.auth-aside img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+/* Tablet strip: a little taller so the plate wordmark is not clipped by the
+   wider cover crop between phone and desktop breakpoints. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .auth-aside {
+    height: 220px;
+  }
+
+  .auth-aside img {
+    object-position: 50% 20%;
+  }
+}
+
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--s-5) var(--s-4) var(--s-7);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-6);
+}
+
+.auth-brand__mark {
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.auth-brand__name {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.auth-brand__tag {
+  margin-left: auto;
+  color: var(--ink-400);
+  font-size: var(--text-sm);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.auth-title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+
+.auth-sub {
+  margin: 0 0 var(--s-5);
+  color: var(--ink-600);
+}
+
+.auth-form .btn {
+  margin-top: var(--s-4);
+}
+
+.auth-foot {
+  margin-top: var(--s-5);
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 1024px) {
+  /* 50/50, both columns exactly the viewport height. A single 1fr row keeps
+     the aside definite so `inset: 0` on the image resolves against it. */
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .auth-aside {
+    display: block;
+    position: relative;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--nav-bg);
+  }
+
+  .auth-aside img {
+    display: block;
+    /* Wide viewports crop the plate vertically; bias upward so the plate
+       header and seal stay legible instead of cropping the top edge. Narrow
+       desktop columns crop horizontally, so bias left to keep the plate's
+       "TIDAL LEDGER" header intact. */
+    object-position: 40% 25%;
+  }
+
+  .auth-main {
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--s-7);
+  }
+
+  .auth-card {
+    max-width: 420px;
+  }
+}

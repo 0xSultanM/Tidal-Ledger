@@ -1,0 +1,23 @@
+{% comment %}Manager §7.6 — team/security summary (active users, last login).{% endcomment %}
+<section class="dash-card" data-widget="team-summary">
+  <header class="dash-card__head">
+    <h2 class="dash-card__title">Team &amp; security</h2>
+    <a class="dash-card__link" href="{% url 'accounts:profile_edit' %}">Manage →</a>
+  </header>
+  <ul class="dash-list">
+    <li class="dash-list__row">
+      <span class="dash-list__main">
+        <span class="dash-list__title">Active staff</span>
+        <span class="dash-list__sub">Accounts that can sign in</span>
+      </span>
+      <span class="dash-list__value">{{ team.active|default:0 }}</span>
+    </li>
+    <li class="dash-list__row">
+      <span class="dash-list__main">
+        <span class="dash-list__title">Last login</span>
+        <span class="dash-list__sub">Most recent successful sign-in</span>
+      </span>
+      <span class="dash-list__value">{{ team.last_login|date:"d/m/Y H:i"|default:"—" }}</span>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,46 @@
+{% load ui %}
+<div class="inbox-list" data-inbox-list>
+  {% if tickets %}
+    <div class="table-wrap">
+      <table class="table support-table">
+        <caption class="sr-only">Tickets, oldest first, 20 per page</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ticket</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Source</th>
+            <th scope="col">Status</th>
+            <th scope="col">Assignee</th>
+            <th scope="col">Age</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in tickets %}
+            <tr>
+              <td data-label="Ticket" class="table__cell--primary">
+                <a class="support-ticket-link" href="{% url 'support:ticket_detail' ticket.pk %}">{{ ticket.title }}</a>
+                <span class="support-ticket-id">#{{ ticket.pk }} · {{ ticket.get_priority_display }} priority</span>
+              </td>
+              <td data-label="Customer">
+                <span class="support-customer">{{ ticket.customer }}</span>
+                <span class="support-ticket-id">{{ ticket.customer.area|default:"—" }}</span>
+              </td>
+              <td data-label="Source">
+                <span class="ticket-source ticket-source--{{ ticket.source|lower }}">{{ ticket.get_source_display }}</span>
+              </td>
+              <td data-label="Status">{% include "partials/_badge.html" with value=ticket.status %}</td>
+              <td data-label="Assignee">
+                {% if ticket.assigned_to %}{{ ticket.assigned_to.name }}{% else %}<span class="text-muted">Unassigned</span>{% endif %}
+              </td>
+              <td data-label="Age"><span class="support-age">{{ ticket.created_at|timesince }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% include "partials/_empty.html" with title="No tickets match" message="Try a different search, source or status — or clear the filters." %}
+  {% endif %}
+</div>

@@ -1,0 +1,44 @@
+{% load ui %}
+{% comment %}
+Payable/receivable aging donut (02 §4.5). The server-rendered config is read
+by static/js/charts.js from the sibling ``application/json`` script; the
+disclosure below repeats the same numbers as an accessible table.
+{% endcomment %}
+<section class="chart-card aging-donut">
+  <header class="chart-card__head">
+    <h2 class="chart-card__title">{{ donut_title|default:"Aging by days past due" }}</h2>
+    <p class="chart-card__subtitle">
+      {{ open_total }} open item{{ open_total|pluralize }} · {{ open_amount|taka }} outstanding
+    </p>
+  </header>
+  <div class="chart-card__body">
+    <canvas id="chart-aging-{{ kind }}" class="chart-card__canvas" role="img"
+            aria-label="Outstanding amount by aging bucket"
+            data-chart data-chart-type="doughnut"></canvas>
+    <script type="application/json">{{ chart_config_json|safe }}</script>
+  </div>
+  <details class="chart-card__data">
+    <summary>Bucket detail</summary>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Aging buckets, item counts and outstanding totals</caption>
+        <thead>
+          <tr>
+            <th scope="col">Bucket</th>
+            <th scope="col" class="table__th--num">Items</th>
+            <th scope="col" class="table__th--num">Outstanding</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bucket in buckets %}
+            <tr>
+              <td data-label="Bucket" class="table__cell--primary">{{ bucket.label }}</td>
+              <td data-label="Items" class="table__cell--num">{{ bucket.count }}</td>
+              <td data-label="Outstanding" class="table__cell--num">{{ bucket.amount|taka }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>

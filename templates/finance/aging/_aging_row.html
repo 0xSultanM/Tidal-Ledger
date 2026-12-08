@@ -1,0 +1,31 @@
+{% load ui %}
+{% comment %}
+One aging row (payable or receivable). Shared by the list pages and the
+record-payment drawer's JSON response so a swapped row and a full page render
+are byte-for-byte consistent. ``.is-overdue`` is the shared 4 px danger bar
+hook (02 §3.3); the badge always carries dot + text.
+{% endcomment %}
+<tr class="aging-row{% if row.overdue %} is-overdue{% endif %}" data-aging-row="{{ row.item.pk }}">
+  <td data-label="{% if kind == 'payable' %}Supplier{% else %}Customer{% endif %}" class="table__cell--primary">{{ row.party }}</td>
+  <td data-label="Outstanding" class="table__cell--num aging-amount">
+    {{ row.outstanding|taka }}
+    {% if row.received %}<span class="aging-amount__note">of {{ row.item.amount|taka }}</span>{% endif %}
+  </td>
+  <td data-label="Due date">{{ row.item.due_date|dmy }}</td>
+  <td data-label="Days past due" class="table__cell--num">{{ row.aging_days }}</td>
+  <td data-label="Status">
+    <span class="badge {{ row.status_key|badge_class }}">
+      <span class="badge__dot" aria-hidden="true"></span>
+      <span class="badge__label">{{ row.status_label }}</span>
+    </span>
+  </td>
+  <td data-label="Actions" class="aging-actions">
+    <button type="button" class="btn btn--secondary" aria-haspopup="dialog" data-modal-open="pay-{{ kind }}-{{ row.item.pk }}">Record payment</button>
+    {% if kind == "receivable" %}
+      <form class="aging-actions__form" method="post" action="{% url 'finance:receivable_remind' row.item.pk %}" data-remind-form>
+        {% csrf_token %}
+        <button type="submit" class="btn btn--ghost">Send reminder</button>
+      </form>
+    {% endif %}
+  </td>
+</tr>

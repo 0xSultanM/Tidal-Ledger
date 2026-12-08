@@ -1,0 +1,292 @@
+/* ==========================================================================
+   payroll.css — payroll grid, employee records and A4 payslip (WP-2.10 / H1)
+   Feature stylesheet: tokens only (colours, spacing, radius, type from
+   app.css). Loaded by templates/finance/payroll/*.html after finance.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Grid + employee table
+   -------------------------------------------------------------------------- */
+.payroll-run-card {
+  scroll-margin-top: var(--s-6);
+}
+.payroll-period-form {
+  max-width: 620px;
+}
+.payroll-period-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.payroll-hint {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+.payroll-employee__name {
+  display: block;
+  color: var(--ink-900);
+  font-weight: var(--fw-semibold);
+}
+.payroll-employee__meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.payroll-period,
+.payroll-net,
+.payroll-salary {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.payroll-period {
+  color: var(--ink-900);
+}
+.payroll-net {
+  color: var(--accent);
+}
+.payroll-contact {
+  display: grid;
+  gap: 2px;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.payroll-muted {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+.payroll-run-actions,
+.payroll-employee-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.payroll-run-actions__form,
+.payroll-employee-actions__form {
+  display: inline-flex;
+  margin: 0;
+}
+.payroll-run-actions__link {
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.payroll-run-actions__link:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Payslip — standalone A4 sheet, no app shell/nav
+   -------------------------------------------------------------------------- */
+.payroll-print {
+  background: var(--surface-2);
+  color: var(--ink-900);
+}
+.payroll-print__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2);
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: var(--s-4);
+}
+
+.payroll-sheet {
+  max-width: 210mm;
+  margin: 0 auto var(--s-6);
+  padding: var(--s-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.payroll-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-bottom: var(--s-4);
+  border-bottom: 2px solid var(--line);
+}
+.payroll-sheet__brand {
+  display: grid;
+  gap: 2px;
+}
+.payroll-sheet__company {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-bold);
+}
+.payroll-sheet__tagline {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.payroll-sheet__muted {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.payroll-sheet__ref {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 200px;
+}
+.payroll-sheet__title {
+  margin: 0 0 var(--s-1);
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.payroll-sheet__ref-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.payroll-sheet__ref-label {
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+.payroll-sheet__ref-value {
+  color: var(--ink-900);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+}
+
+.payroll-sheet__parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  padding: var(--s-4) 0;
+}
+.payroll-sheet__label {
+  margin: 0 0 var(--s-1);
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.payroll-sheet__name {
+  margin: 0 0 2px;
+  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: var(--fw-bold);
+}
+
+.payroll-sheet__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.payroll-sheet__table th,
+.payroll-sheet__table td {
+  padding: var(--s-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.payroll-sheet__table th {
+  background: var(--surface-2);
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+}
+.payroll-sheet__num {
+  text-align: right;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payroll-sheet__totals {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: end;
+  padding: var(--s-4) 0;
+}
+.payroll-sheet__totals-row {
+  display: flex;
+  min-width: 260px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.payroll-sheet__totals-label {
+  color: var(--ink-600);
+  font-weight: var(--fw-semibold);
+}
+.payroll-sheet__totals-value {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+}
+.payroll-sheet__grand {
+  padding-top: var(--s-2);
+  border-top: 2px solid var(--line);
+  color: var(--accent);
+}
+.payroll-sheet__grand .payroll-sheet__totals-label,
+.payroll-sheet__grand .payroll-sheet__totals-value {
+  color: var(--accent);
+  font-size: var(--text-md);
+  font-weight: var(--fw-bold);
+}
+
+.payroll-sheet__notes {
+  margin-top: var(--s-5);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.payroll-sheet__notes-title {
+  margin: 0 0 var(--s-1);
+  color: var(--ink-900);
+  font-weight: var(--fw-semibold);
+}
+
+@media (max-width: 767px) {
+  .payroll-sheet {
+    margin: 0 var(--s-3) var(--s-5);
+    padding: var(--s-4);
+  }
+  .payroll-sheet__parties {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .payroll-sheet__totals-row {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  .payroll-print {
+    background: var(--surface);
+  }
+  .payroll-print__toolbar {
+    display: none;
+  }
+  .payroll-sheet {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .payroll-sheet__table th {
+    background: transparent;
+  }
+}

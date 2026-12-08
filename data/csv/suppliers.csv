@@ -1,0 +1,4 @@
+name,contact_person,phone,email,country,kind,is_active
+Shenzhen Guanghua Electronics Co.,Li Wei,+8675588001200,sales@guanghua-elec.cn,China,INTERNATIONAL,True
+Guangzhou Textile Group,Zhou Min,+8620838812000,trade@gztextilegroup.cn,China,INTERNATIONAL,True
+Chattogram Trading House,Nurul Absar,+8801811556677,info@ctgtradinghouse.bd,Bangladesh,LOCAL_VENDOR,True

@@ -1,0 +1,27 @@
+{% comment %}
+Component: .field — label above input, 48px control, help + error (02 §4.3)
+Context vars:
+  field — a Django form BoundField (required)
+Renders:
+  label (with * for required), widget via {% field_control %} (adds
+  aria-describedby + aria-invalid), help text, inline error, and the mobile
+  sticky save bar lives in base.html's {% block sticky_actions %}.
+Example:
+  {% include "partials/_field.html" with field=form.email %}
+{% endcomment %}
+{% load ui %}
+<div class="field{% if field.errors %} field--error{% endif %}{% if field.field.widget.input_type == 'checkbox' %} field--check{% endif %}">
+  <label class="field__label" for="{{ field.id_for_label }}">
+    {{ field.label }}
+    {% if field.field.required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}
+  </label>
+  <div class="field__control">
+    {% field_control field %}
+  </div>
+  {% if field.help_text %}
+    <p class="field__help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>
+  {% endif %}
+  {% if field.errors %}
+    <p class="field__error" id="{{ field.auto_id }}_error" role="alert">{{ field.errors.0 }}</p>
+  {% endif %}
+</div>

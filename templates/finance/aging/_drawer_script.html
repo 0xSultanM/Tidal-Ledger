@@ -1,0 +1,138 @@
+{% comment %}
+Drawer/reminder fetch layer for the aging screens (WP-2.6).
+
+The static site JS (app.js) owns the modal at load; this small progressive
+enhancement only covers the cases the aging pages add: a form POST that swaps
+one row without a reload, a reminder that toasts without a reload, and rows
+that arrive after a swap (so their buttons need a delegated open handler).
+Without JS both forms still POST and redirect normally (PRG + messages toast).
+{% endcomment %}
+<script>
+(function () {
+  "use strict";
+
+  function toast(message, type) {
+    // Reuse app.js's delegated [data-toast-trigger] hook so the toast gets the
+    // same animation, auto-dismiss and close button as every other screen.
+    var trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.hidden = true;
+    trigger.setAttribute("data-toast-trigger", "");
+    trigger.setAttribute("data-toast-message", message || "Saved.");
+    trigger.setAttribute("data-toast-type", type || "success");
+    document.body.appendChild(trigger);
+    trigger.click();
+    trigger.remove();
+  }
+
+  function updateBuckets(buckets, openTotal) {
+    (buckets || []).forEach(function (bucket) {
+      var count = document.querySelector('[data-bucket-count="' + bucket.key + '"]');
+      var amount = document.querySelector('[data-bucket-amount="' + bucket.key + '"]');
+      if (count) count.textContent = bucket.count;
+      if (amount) amount.textContent = bucket.amount_display;
+    });
+    var total = document.querySelector("[data-aging-open-total]");
+    if (total && openTotal !== null && openTotal !== undefined) {
+      total.textContent = openTotal;
+    }
+  }
+
+  function closeDrawer(form) {
+    var modal = form.closest(".modal");
+    if (!modal) return;
+    var close = modal.querySelector("[data-modal-close]");
+    if (close) close.click();
+  }
+
+  function swapRow(data) {
+    var row = document.querySelector('[data-aging-row="' + data.row_id + '"]');
+    if (!row) return;
+    if (data.row_html) {
+      row.insertAdjacentHTML("beforebegin", data.row_html);
+      row.remove();
+    } else {
+      row.remove();
+    }
+  }
+
+  function refreshDrawer(form, data) {
+    if (form.getAttribute("data-aging-kind") !== "receivable") return;
+    var input = form.querySelector("[data-aging-amount]");
+    if (input && data.outstanding) input.value = data.outstanding;
+  }
+
+  function postForm(form, onSuccess) {
+    var button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      credentials: "same-origin",
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok || !result.data.ok) {
+          toast(result.data.message || "Could not save. Please retry.", "error");
+          return;
+        }
+        onSuccess(result.data);
+      })
+      .catch(function () {
+        toast("Could not reach the server. Please retry.", "error");
+      })
+      .then(function () {
+        if (button) button.disabled = false;
+      });
+  }
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (form.matches("[data-payment-form]")) {
+      event.preventDefault();
+      postForm(form, function (data) {
+        closeDrawer(form);
+        swapRow(data);
+        updateBuckets(data.buckets, data.open_total);
+        toast(data.message, "success");
+      });
+    } else if (form.matches("[data-remind-form]")) {
+      event.preventDefault();
+      postForm(form, function (data) {
+        toast(data.message, "success");
+      });
+    }
+  });
+
+  // app.js binds [data-modal-open] buttons as it finds them at load. A row
+  // swapped in by fetch arrives afterwards, so open its drawer here. Buttons
+  // app.js already bound carry data-modal-bound and fall through to it.
+  document.addEventListener("click", function (event) {
+    var trigger = event.target.closest("[data-modal-open]");
+    if (!trigger || trigger.dataset.modalBound) return;
+    var modal = document.getElementById(
+      trigger.getAttribute("data-modal-open").replace(/^#/, "")
+    );
+    if (!modal) return;
+    event.preventDefault();
+    modal.hidden = false;
+    modal.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    var field = modal.querySelector("input, button, select, textarea");
+    if (field) field.focus();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    var modal = document.querySelector(".modal.is-open");
+    if (!modal) return;
+    var close = modal.querySelector("[data-modal-close]");
+    if (close) close.click();
+  });
+})();
+</script>

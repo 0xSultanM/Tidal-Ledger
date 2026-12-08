@@ -1,0 +1,6 @@
+Django==5.2.20
+# Production deploy kit (WP-5.1): Neon Postgres, WhiteNoise, Vercel WSGI shim.
+dj-database-url==3.1.2
+whitenoise==6.12.0
+a2wsgi==1.10.11
+psycopg[binary]==3.3.9

@@ -1,0 +1,18 @@
+{
+  "name": "b2b-crm-erp-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright smoke harness for the B2B CRM+ERP monolith (WP-0.5).",
+  "scripts": {
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=desktop",
+    "test:mobile": "playwright test --project=mobile",
+    "test:scaffold": "playwright test tests/00_scaffold.spec.ts",
+    "test:styleguide": "playwright test tests/00_styleguide.spec.ts",
+    "report": "playwright show-report",
+    "install-browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

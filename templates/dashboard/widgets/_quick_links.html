@@ -1,0 +1,11 @@
+{% comment %}HR §7.6 — quick links to the three weekly tasks.{% endcomment %}
+<section class="dash-card" data-widget="quick-links">
+  <header class="dash-card__head">
+    <h2 class="dash-card__title">Quick links</h2>
+  </header>
+  <div class="dashboard__actions">
+    <a class="btn btn--secondary" href="{% url 'finance:ledger_create' %}">New ledger entry</a>
+    <a class="btn btn--secondary" href="{% url 'finance:ledger_list' %}">Weekly report</a>
+    <a class="btn btn--secondary" href="{% url 'supplychain:order_list' %}">Supply update</a>
+  </div>
+</section>

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}">{% endblock %}
+
+{% block page_actions %}
+  {% if not is_customer %}
+    <a class="btn btn--primary" href="{% url 'support:ticket_create' %}">New ticket</a>
+  {% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    {% if is_customer %}
+      <span>My tickets</span>
+    {% else %}
+      <a href="{% url 'support:ticket_list' %}">Tickets</a>
+      {% if page_title != "Ticket inbox" %}
+        <span aria-hidden="true">/</span>
+        <span>{{ page_title }}</span>
+      {% endif %}
+    {% endif %}
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="support-page">
+
+  <header class="support-head">
+    <div>
+      <p class="support-head__eyebrow">{% if is_customer %}Customer portal{% else %}Support{% endif %}</p>
+      <h1 class="support-head__title">{{ page_title }}</h1>
+      <p class="support-head__subtitle">
+        {{ total_count }} ticket{{ total_count|pluralize }}
+        {% if status_filter == "active" %}in the active queue{% endif %}
+      </p>
+    </div>
+    {% if not is_customer %}
+      <div class="support-head__actions">
+        <a class="btn btn--secondary" href="{% url 'support:my_tickets' %}">My queue</a>
+      </div>
+    {% endif %}
+  </header>
+
+  {% include "partials/_filters.html" with q=query filters=filter_chips filters_count=filters_count export_url=export_url placeholder="Search by title or customer…" %}
+
+  {% if not is_customer %}
+    <form class="support-filters" method="get" action="{% url 'support:ticket_list' %}">
+      <input type="hidden" name="q" value="{{ query }}">
+      <div class="field support-filters__field">
+        <label class="field__label" for="ticket-status-filter">Status</label>
+        <select class="field__input" id="ticket-status-filter" name="status">
+          {% for value, label in status_options %}
+            <option value="{{ value }}"{% if status_selected == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field support-filters__field">
+        <label class="field__label" for="ticket-assignee-filter">Assignee</label>
+        <select class="field__input" id="ticket-assignee-filter" name="assignee">
+          <option value="">All assignees</option>
+          <option value="none"{% if assignee_filter == "none" %} selected{% endif %}>Unassigned</option>
+          <option value="me"{% if assignee_filter == "me" %} selected{% endif %}>Mine</option>
+          {% for agent in assignees %}
+            <option value="{{ agent.pk }}"{% if assignee_filter == agent.pk|stringformat:"s" %} selected{% endif %}>{{ agent.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="support-filters__actions">
+        <button type="submit" class="btn btn--secondary">Apply filters</button>
+        {% if filters_count %}
+          <a class="btn btn--ghost" href="{% url 'support:ticket_list' %}">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  {% endif %}
+
+  {% if tickets %}
+    <div class="table-wrap">
+      <table class="table support-table">
+        <caption class="sr-only">Tickets, oldest first, 20 per page</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ticket</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Source</th>
+            <th scope="col">Status</th>
+            {% if not is_customer %}<th scope="col">Assignee</th>{% endif %}
+            <th scope="col">Age</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in tickets %}
+            <tr>
+              <td data-label="Ticket" class="table__cell--primary">
+                <a class="support-ticket-link" href="{% url 'support:ticket_detail' ticket.pk %}">{{ ticket.title }}</a>
+                <span class="support-ticket-id">#{{ ticket.pk }} · {{ ticket.get_priority_display }} priority</span>
+              </td>
+              <td data-label="Customer">
+                <span class="support-customer">{{ ticket.customer }}</span>
+                <span class="support-ticket-id">{{ ticket.customer.area|default:"—" }}</span>
+              </td>
+              <td data-label="Source">
+                <span class="ticket-source ticket-source--{{ ticket.source|lower }}">{{ ticket.get_source_display }}</span>
+              </td>
+              <td data-label="Status">{% include "partials/_badge.html" with value=ticket.status %}</td>
+              {% if not is_customer %}
+                <td data-label="Assignee">
+                  {% if ticket.assigned_to %}{{ ticket.assigned_to.name }}{% else %}<span class="text-muted">Unassigned</span>{% endif %}
+                </td>
+              {% endif %}
+              <td data-label="Age"><span class="support-age">{{ ticket.created_at|timesince }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+  {% else %}
+    {% include "partials/_empty.html" with title="No tickets match" message="Try a different search or clear the filters." %}
+  {% endif %}
+
+</div>
+{% endblock %}

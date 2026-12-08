@@ -1,0 +1,37 @@
+{% load ui %}
+{% load static %}
+{% comment %}
+Manager §7.4 — AR vs AP aging donut. The config is rendered server-side (same
+contract as WP-2.2's finance/cashflow page): charts.js picks up the
+``[data-chart]`` canvas, reads the sibling JSON, and removes the skeleton.
+{% endcomment %}
+<div data-widget="aging-chart">
+  <section class="chart-card">
+    <header class="chart-card__head">
+      <h3 class="chart-card__title">Receivables vs payables</h3>
+      <p class="chart-card__subtitle">Aging buckets — read-only</p>
+    </header>
+    <div class="chart-card__body">
+      <canvas id="chart-aging" class="chart-card__canvas" role="img"
+              aria-label="Receivables and payables outstanding, current versus overdue"
+              data-chart data-chart-type="doughnut"></canvas>
+      <script type="application/json">{{ aging.config_json|safe }}</script>
+      <div class="skeleton skeleton--chart" data-chart-skeleton aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--60"></span>
+        <span class="skeleton__bar skeleton__bar--80"></span>
+        <span class="skeleton__bar skeleton__bar--40"></span>
+      </div>
+      <noscript>
+        <ul class="dash-list">
+          {% for row in aging.rows %}
+            <li class="dash-list__row">
+              <span class="dash-list__main">{{ row.label }}</span>
+              <span class="dash-list__value">{{ row.value|taka }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </noscript>
+    </div>
+  </section>
+</div>
+<script src="{% static 'js/charts.js' %}" defer></script>

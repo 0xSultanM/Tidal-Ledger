@@ -1,0 +1,132 @@
+[
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Md. Rafiqul Islam",
+      "company": "Rahman Traders",
+      "email": "rafiq@rahmantraders.com.bd",
+      "phone": "+8801812345601",
+      "area": "Dhaka",
+      "since": "2019-03-12",
+      "notes": "Long-standing hardware retailer; orders monthly.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Shahidul Alam",
+      "company": "Alam Electronics & Lighting",
+      "email": "shahid@alamelectronics.com.bd",
+      "phone": "+8801812345603",
+      "area": "Dhaka",
+      "since": "2018-01-22",
+      "notes": "Buys LED panels and drivers in bulk; credit terms 30 days.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Abdul Karim",
+      "company": "Chattogram Steel Mart",
+      "email": "karim@ctgsteelmart.com.bd",
+      "phone": "+8801812345613",
+      "area": "Chattogram",
+      "since": "2018-11-20",
+      "notes": "LED and fittings distributor for Chattogram.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Golam Kibria",
+      "company": "Sylhet Hardware House",
+      "email": "golam@sylhethardware.com.bd",
+      "phone": "+8801812345620",
+      "area": "Sylhet",
+      "since": "2019-06-14",
+      "notes": "Needs delivery to project site; prefers WhatsApp.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Habibur Rahman",
+      "company": "Khulna Trading Co.",
+      "email": "habib@khulnatrading.bd",
+      "phone": "+8801812345624",
+      "area": "Khulna",
+      "since": "2017-02-28",
+      "notes": "Seasonal buyer; monthly restock of household goods.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Azizur Rahman",
+      "company": "Rajshahi Distributors",
+      "email": "aziz@rajshahidist.bd",
+      "phone": "+8801812345628",
+      "area": "Rajshahi",
+      "since": "2016-11-11",
+      "notes": "Regional distributor; credit terms 30 days.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Nusrat Jahan",
+      "company": "Nusrat Fashion House",
+      "email": "nusrat@nusratfashion.bd",
+      "phone": "+8801812345602",
+      "area": "Dhaka",
+      "since": "2021-07-05",
+      "notes": "Boutique chain; buys printed cotton and georgette.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Rubel Das",
+      "company": "Rubel Lighting House",
+      "email": "rubel@rubellighting.com.bd",
+      "phone": "+8801812345614",
+      "area": "Chattogram",
+      "since": "2020-03-09",
+      "notes": "Seasonal buyer of lighting and electrical fittings.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Sharmin Sultana",
+      "company": "Sharmin Cosmetics",
+      "email": "sharmin@sharmincosmetics.bd",
+      "phone": "+8801812345625",
+      "area": "Khulna",
+      "since": "2022-10-10",
+      "notes": "Bulk fabric buyer; also stocks cosmetic gift sets.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "support.customer",
+    "fields": {
+      "name": "Sabina Yasmin",
+      "company": "Sabina Textiles",
+      "email": "sabina@sabinatextiles.bd",
+      "phone": "+8801812345629",
+      "area": "Rajshahi",
+      "since": "2021-03-04",
+      "notes": "Buys woven and printed fabric quarterly.",
+      "is_active": true
+    }
+  }
+]

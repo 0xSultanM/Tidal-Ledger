@@ -1,0 +1,111 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'automation:rule_list' %}">Automation rules</a>
+    <span aria-hidden="true">/</span>
+    <span>{% if is_edit %}Edit{% else %}New{% endif %}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-builder">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Automation rule</p>
+      <h1 class="automation-head__title">
+        {% if is_edit %}Edit “{{ rule.get_type_display }}”{% else %}New automation rule{% endif %}
+      </h1>
+      <p class="automation-head__subtitle">
+        Pick a type, then paste the matching JSON payload. The server validates
+        the shape before saving — a bad payload is a field error, never a crash.
+      </p>
+    </div>
+    {% if is_edit %}
+      <div class="automation-head__actions">
+        <span class="badge {% if rule.is_active %}badge--green{% else %}badge--gray{% endif %}">
+          <span class="badge__dot" aria-hidden="true"></span>
+          <span class="badge__label">{% if rule.is_active %}Active{% else %}Paused{% endif %}</span>
+        </span>
+      </div>
+    {% endif %}
+  </header>
+
+  <form method="post" action="" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">
+        <strong>Could not save this rule.</strong>
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% include "partials/_field.html" with field=form.type %}
+    {% include "partials/_field.html" with field=form.rule_text %}
+    {% include "partials/_field.html" with field=form.is_active %}
+
+    <footer class="campaign-actions">
+      <button type="submit" class="btn btn--primary">
+        {% if is_edit %}Save changes{% else %}Create rule{% endif %}
+      </button>
+      <a class="btn btn--ghost" href="{% url 'automation:rule_list' %}">Cancel</a>
+    </footer>
+  </form>
+
+  {% if is_edit and rule.is_active %}
+    <section class="automation-send-panel" aria-labelledby="run-now-title">
+      <div>
+        <h2 class="automation-send-panel__title" id="run-now-title">Run now</h2>
+        <p class="automation-send-panel__hint">
+          Runs this rule immediately. Festival offers stay at one campaign per
+          festival per calendar day; segment blasts queue a fresh campaign.
+        </p>
+      </div>
+      <form method="post" action="{% url 'automation:rule_run' rule.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--primary">Run now</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="automation-send-panel" aria-labelledby="shapes-title">
+    <div>
+      <h2 class="automation-send-panel__title" id="shapes-title">Documented payload shapes</h2>
+      <p class="automation-send-panel__hint">
+        <strong>Festival offer</strong> — one campaign per festival per day:
+      </p>
+      <pre>{
+  "festival_id": 1,
+  "channel": "EMAIL",
+  "subject": "Eid Mubarak — a gift for you",
+  "body_template": "Eid Mubarak, {name}! Visit us for the festive collection."
+}</pre>
+      <p class="automation-send-panel__hint">
+        <strong>Email / SMS blast</strong> — channel comes from the rule type:
+      </p>
+      <pre>{
+  "segment": {"loyal": true, "area": "Dhaka", "stage": "WON"},
+  "subject": "Winter collection",
+  "body_template": "Hello {name}, our winter range is here."
+}</pre>
+      <p class="automation-send-panel__hint">
+        <strong>Low-stock alert</strong> — recorded and validated, notify-only today:
+      </p>
+      <pre>{"reorder_level": 10}</pre>
+      <p class="field__help">
+        Segment keys are <code>loyal</code>, <code>area</code> and
+        <code>stage</code>; all are optional and <code>{}</code> means every
+        active customer.
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

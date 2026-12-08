@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}{{ item.name }} · Stock · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/inventory.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'inventory:stock_list' %}">Back to stock list</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'inventory:stock_list' %}">Inventory</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ item.name }}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="inventory inv-detail">
+
+  <header class="inv-head">
+    <div>
+      <p class="inv-head__eyebrow">{{ item.sku }}</p>
+      <h1 class="inv-head__title">{{ item.name }}</h1>
+      <p class="inv-head__subtitle">
+        {% include "partials/_badge.html" with value=item.status %}
+        {% if item.status == "LOW_STOCK" %}<span class="text-muted">· reorder soon</span>{% endif %}
+      </p>
+    </div>
+    <div class="inv-head__actions">
+      <a class="btn btn--secondary" href="{% url 'inventory:stock_movements' %}?q={{ item.sku|urlencode }}">Movement history</a>
+      {% if can_adjust %}<a class="btn btn--primary" href="#adjust-stock">Adjust stock</a>{% endif %}
+    </div>
+  </header>
+
+  <div class="inv-detail__grid">
+
+    <div class="inv-detail__main">
+
+      <section class="inv-card" aria-labelledby="product-facts">
+        <h2 class="inv-card__title" id="product-facts">Product facts</h2>
+        <dl class="inv-meta">
+          <div class="inv-meta__row">
+            <dt class="inv-meta__label">On hand</dt>
+            <dd class="inv-meta__value"><span class="inv-qty">{{ item.quantity }}</span></dd>
+          </div>
+          <div class="inv-meta__row">
+            <dt class="inv-meta__label">Reorder level</dt>
+            <dd class="inv-meta__value">{{ item.reorder_level }}</dd>
+          </div>
+          <div class="inv-meta__row">
+            <dt class="inv-meta__label">Location</dt>
+            <dd class="inv-meta__value">{{ item.location|default:"—" }}</dd>
+          </div>
+          <div class="inv-meta__row">
+            <dt class="inv-meta__label">Supplier</dt>
+            <dd class="inv-meta__value">
+              {% if item.supplier %}
+                <a class="inv-link" href="{% url 'supplychain:supplier_list' %}">{{ item.supplier.name }}</a>
+                <span class="inv-table__sku">{{ item.supplier.get_kind_display }}</span>
+              {% else %}
+                —
+              {% endif %}
+            </dd>
+          </div>
+          <div class="inv-meta__row">
+            <dt class="inv-meta__label">SKU</dt>
+            <dd class="inv-meta__value">{{ item.sku }}</dd>
+          </div>
+          <div class="inv-meta__row">
+            <dt class="inv-meta__label">Last updated</dt>
+            <dd class="inv-meta__value">{{ item.updated_at|date:"d/m/Y H:i" }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="inv-card" aria-labelledby="movement-history">
+        <h2 class="inv-card__title" id="movement-history">Movement history</h2>
+        {% if movements %}
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Last 100 stock movements</caption>
+              <thead>
+                <tr>
+                  <th scope="col">When</th>
+                  <th scope="col" class="table__th--num">Change</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">User</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for movement in movements %}
+                  <tr>
+                    <td data-label="When">{{ movement.created_at|date:"d/m/Y H:i" }}</td>
+                    <td data-label="Change" class="table__cell--num">
+                      <span class="inv-delta {% if movement.change < 0 %}inv-delta--out{% else %}inv-delta--in{% endif %}">
+                        {% if movement.change > 0 %}+{% endif %}{{ movement.change }}
+                      </span>
+                    </td>
+                    <td data-label="Reason">{{ movement.reason|default:"—" }}</td>
+                    <td data-label="User">
+                      {% if movement.user %}
+                        {{ movement.user.name|default:movement.user.email }}
+                      {% else %}
+                        System
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="inv-empty-note">No movements recorded yet. Every adjust or receipt will appear here.</p>
+        {% endif %}
+      </section>
+
+    </div>
+
+    <aside class="inv-detail__side">
+      <section class="inv-card" id="adjust-stock" aria-labelledby="adjust-title">
+        <h2 class="inv-card__title" id="adjust-title">Adjust stock</h2>
+        {% if can_adjust %}
+          {% if form.errors %}
+            <div class="form-errors" role="alert">
+              <strong>Please fix the errors below.</strong>
+              <ul>
+                {% for field in form %}
+                  {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          <form class="inv-form" method="post" action="{% url 'inventory:stock_adjust' item.pk %}">
+            {% csrf_token %}
+            {% include "partials/_field.html" with field=form.delta %}
+            {% include "partials/_field.html" with field=form.reason %}
+            <div class="inv-form__actions">
+              <button type="submit" class="btn btn--primary">Apply adjustment</button>
+            </div>
+          </form>
+          <p class="inv-note">Adjustments are logged with your name and the reason you enter.</p>
+        {% else %}
+          <p class="inv-note">Read-only for your role. A manager can adjust the quantity and record a reason.</p>
+        {% endif %}
+      </section>
+
+      <section class="inv-card" aria-labelledby="availability-title">
+        <h2 class="inv-card__title" id="availability-title">Availability</h2>
+        <p class="inv-meta__value">
+          {% if item.check_availability %}
+            <span class="badge badge--green"><span class="badge__dot" aria-hidden="true"></span><span class="badge__label">Available to sell</span></span>
+          {% else %}
+            <span class="badge badge--red"><span class="badge__dot" aria-hidden="true"></span><span class="badge__label">Not available</span></span>
+          {% endif %}
+        </p>
+      </section>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

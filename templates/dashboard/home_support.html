@@ -1,0 +1,35 @@
+{% extends "dashboard/_base.html" %}
+{% block layout_id %}support{% endblock %}
+
+{% block primary_action %}
+  <a class="btn btn--primary" href="{% url 'support:ticket_list' %}?status=OPEN">Open ticket queue</a>
+{% endblock %}
+
+{% block dashboard_content %}
+  <div class="dash-grid">
+    {# §7.1 — open-ticket hero + oldest-unanswered card #}
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_support_hero.html" %}
+    </div>
+
+    {# §7.2 — inbox by source, each chip opens the filtered inbox #}
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_ticket_sources.html" %}
+    </div>
+
+    {# §7.3 — my open threads #}
+    <div class="dash-span-7">
+      {% include "dashboard/widgets/_thread_list.html" %}
+    </div>
+
+    {# §7.4 — resolved today + avg first response #}
+    <div class="dash-span-5">
+      {% include "dashboard/widgets/_support_stats.html" %}
+    </div>
+
+    {# §7.5 — pending-customer nudge list #}
+    <div class="dash-span-12">
+      {% include "dashboard/widgets/_pending_customer.html" %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}{% if supplier %}Edit supplier{% else %}New supplier{% endif %} · B2B Business Manager{% endblock %}
+{% block page_class %}page-supplychain{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/supplychain.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'supplychain:supplier_list' %}">Cancel</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'supplychain:supplier_list' %}">Suppliers</a>
+    <span aria-hidden="true">/</span>
+    <span>{% if supplier %}Edit {{ supplier.name }}{% else %}New supplier{% endif %}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="supplychain sc-narrow">
+
+  <header class="sc-head">
+    <div>
+      <p class="sc-head__eyebrow">Supply chain</p>
+      <h1 class="sc-head__title">{% if supplier %}Edit supplier{% else %}New supplier{% endif %}</h1>
+      <p class="sc-head__subtitle">
+        International importers and local vendors share one directory; the kind
+        decides which order track they appear on.
+      </p>
+    </div>
+  </header>
+
+  <section class="sc-card sc-form">
+    {% if form.errors %}
+      <div class="form-errors" role="alert">
+        <strong>Please fix the errors below.</strong>
+        <ul>
+          {% for field in form %}
+            {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% if supplier %}{% url 'supplychain:supplier_edit' supplier.pk %}{% else %}{% url 'supplychain:supplier_edit' %}{% endif %}">
+      {% csrf_token %}
+      {% for field in form %}
+        {% include "partials/_field.html" with field=field %}
+      {% endfor %}
+      <div class="sc-form__actions">
+        <button type="submit" class="btn btn--primary">
+          {% if supplier %}Save changes{% else %}Create supplier{% endif %}
+        </button>
+        <a class="btn btn--ghost" href="{% url 'supplychain:supplier_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+</div>
+{% endblock %}

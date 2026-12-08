@@ -1,0 +1,56 @@
+{% comment %}
+Component: .table with CSS-only mobile card reflow (02 §4.2)
+Context vars:
+  columns — list of dicts: {"label": "Item", "key": "name", "type": "primary"}
+            type is one of: primary | text | numeric | badge | taka | date
+  rows    — list of dicts or model objects (looked up by column.key)
+  caption — optional table caption
+  empty_text — optional row shown when rows is empty
+Every <td> carries data-label="{{ col.label }}" so `td::before` can print the
+field name when the row becomes a card under 768px. No duplicate markup.
+Example:
+  {% include "partials/_table.html" with columns=cols rows=stock_items %}
+{% endcomment %}
+{% load ui %}
+<div class="table-wrap">
+  <table class="table">
+    {% if caption %}<caption>{{ caption }}</caption>{% endif %}
+    <thead>
+      <tr>
+        {% for col in columns %}
+          <th scope="col"{% if col.type == "numeric" or col.type == "taka" %} class="table__th--num"{% endif %}>{{ col.label }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          {% for col in columns %}
+            {% with cell=row|ui_attr:col.key %}
+              <td data-label="{{ col.label }}"
+                  class="{% if col.type == 'primary' %}table__cell--primary{% elif col.type == 'numeric' or col.type == 'taka' %}table__cell--num{% endif %}">
+                {% if col.type == "badge" %}
+                  {% include "partials/_badge.html" with value=cell %}
+                {% elif col.type == "taka" %}
+                  {{ cell|taka }}
+                {% elif col.type == "date" %}
+                  {{ cell|dmy }}
+                {% elif col.type == "primary" %}
+                  <span class="table__primary">{{ cell }}</span>
+                {% else %}
+                  {{ cell }}
+                {% endif %}
+              </td>
+            {% endwith %}
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr class="table__empty-row">
+          <td colspan="{{ columns|length }}" data-label="{{ columns.0.label|default:'Records' }}">
+            <span class="table__empty">{{ empty_text|default:"No records yet." }}</span>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/support.css' %}"><link rel="stylesheet" href="{% static 'css/apps/dashboard.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'support:portal_home' %}">Back to portal</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'support:portal_home' %}">Customer portal</a>
+    <span aria-hidden="true">/</span>
+    <span>Offers</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard" data-dashboard-role="CUSTOMER" data-dashboard-layout="customer">
+
+  <header class="dashboard__intro">
+    <div>
+      <p class="dashboard__eyebrow">Customer portal</p>
+      <h1 class="dashboard__title">Offers for your account</h1>
+      <p class="dashboard__subtitle">
+        {% if customer %}
+          Campaigns and seasonal offers sent to {{ customer.email }}.
+        {% else %}
+          Campaigns and seasonal offers sent to your account.
+        {% endif %}
+      </p>
+    </div>
+    <div class="dashboard__intro-actions">
+      <a class="btn btn--primary" href="{% url 'support:portal_ticket_create' %}">Create a ticket</a>
+    </div>
+  </header>
+
+  <section class="dash-card" data-widget="offers">
+    {% if offers %}
+      <div class="offer-grid">
+        {% for offer in offers %}
+          <article class="offer-card">
+            <h2 class="offer-card__title">{{ offer.subject|default:offer.name }}</h2>
+            <p class="dash-list__sub">{{ offer.body_template|default:"This offer was sent to your inbox."|truncatewords:40 }}</p>
+            <p class="dash-card__meta mt-2">{{ offer.get_channel_display }} · {{ offer.updated_at|date:"d/m/Y" }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "partials/_empty.html" with title="No offers right now" message="Seasonal offers and campaign messages sent to your e-mail will appear here." %}
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

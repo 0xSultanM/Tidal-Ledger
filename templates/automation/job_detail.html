@@ -1,0 +1,71 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}{% if job %}Job #{{ job.pk }}{% else %}Job not found{% endif %} · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'automation:job_list' %}">Send log</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'automation:job_list' %}">Send log</a>
+    <span aria-hidden="true">/</span>
+    <span>{% if job %}Job #{{ job.pk }}{% else %}Not found{% endif %}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-page">
+  {% if job %}
+    <header class="automation-head">
+      <div>
+        <p class="automation-head__eyebrow">Marketing · {{ job.kind }}</p>
+        <h1 class="automation-head__title">
+          {% if campaign %}{{ campaign.name }}{% else %}Job #{{ job.pk }}{% endif %}
+        </h1>
+        <p class="automation-head__subtitle">
+          {% include "partials/_badge.html" with value=job.status %}
+          Job #{{ job.pk }} · {{ channel|default:"—" }} · queued {{ job.created_at|dmy }}
+          {% if campaign %} · {{ campaign.get_status_display }}{% endif %}
+        </p>
+      </div>
+      <div class="automation-head__actions">
+        <span id="job-live"
+              data-poll="{{ poll_status_url }}"
+              data-poll-target="#job-live">{{ job.get_status_display }} · {{ sent_count }} sent · {{ failed_count }} failed</span>
+      </div>
+    </header>
+
+    {% if job.error_text %}
+      <p class="form-errors" role="alert">{{ job.error_text }}</p>
+    {% endif %}
+
+    <form class="automation-filters" method="get" action="" role="search">
+      <div class="field automation-filters__field">
+        <label class="field__label" for="log-result-filter">Per-message result</label>
+        <select class="field__input" id="log-result-filter" name="result">
+          <option value="">All messages ({{ log_total }})</option>
+          <option value="ok"{% if result_selected == "ok" %} selected{% endif %}>Delivered only ({{ sent_count }})</option>
+          <option value="failed"{% if result_selected == "failed" %} selected{% endif %}>Failed only ({{ failed_count }})</option>
+        </select>
+      </div>
+      <div class="automation-filters__actions">
+        <button type="submit" class="btn btn--secondary">Apply</button>
+        {% if result_selected %}
+          <a class="btn btn--ghost" href="{% url 'automation:job_detail' job.pk %}">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <div id="job-progress" aria-live="polite">
+      {% include "automation/_job_progress.html" %}
+    </div>
+  {% else %}
+    {% url 'automation:job_list' as job_list_url %}
+    {% include "partials/_empty.html" with title="Job not found" message="That notification job no longer exists." action_label="Back to send log" action_url=job_list_url %}
+  {% endif %}
+</div>
+{% endblock %}

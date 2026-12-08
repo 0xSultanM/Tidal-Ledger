@@ -1,0 +1,72 @@
+{% comment %}
+Component: .festival-calendar (02 §4.11)
+Context vars:
+  month_label — e.g. "December 2026"
+  weekdays    — list of 7 short names (default Mon..Sun)
+  weeks       — list of weeks; each week is a list of 7 day dicts:
+                {"day": 8, "is_today": True, "festivals": ["Eid-ul-Adha"]}
+  events      — upcoming list of dicts:
+                {"name": "Eid-ul-Adha", "date": date, "days_until": 21,
+                 "greeting": "Eid Mubarak", "create_url": "..."}
+Desktop = month grid + upcoming list; mobile = agenda cards only (CSS).
+Example:
+  {% include "partials/_festival_calendar.html" with month_label="December 2026" weeks=calendar_weeks events=festival_events %}
+{% endcomment %}
+{% load ui %}
+<section class="festival-calendar">
+  <header class="festival-calendar__head">
+    <h2 class="festival-calendar__title">{{ month_label|default:"Festival calendar" }}</h2>
+    <a class="festival-calendar__link" href="#">Full calendar</a>
+  </header>
+
+  <div class="festival-calendar__grid">
+    <div class="festival-calendar__weekdays">
+      {% for name in weekdays %}
+        <span class="festival-calendar__weekday">{{ name }}</span>
+      {% empty %}
+        <span class="festival-calendar__weekday">Mon</span>
+        <span class="festival-calendar__weekday">Tue</span>
+        <span class="festival-calendar__weekday">Wed</span>
+        <span class="festival-calendar__weekday">Thu</span>
+        <span class="festival-calendar__weekday">Fri</span>
+        <span class="festival-calendar__weekday">Sat</span>
+        <span class="festival-calendar__weekday">Sun</span>
+      {% endfor %}
+    </div>
+    {% for week in weeks %}
+      <div class="festival-calendar__week">
+        {% for day in week %}
+          <div class="festival-calendar__day{% if day.is_today %} is-today{% endif %}{% if not day.day %} is-empty{% endif %}">
+            {% if day.day %}
+              <span class="festival-calendar__daynum">{{ day.day }}</span>
+              {% for festival in day.festivals %}
+                <span class="festival-calendar__chip">{{ festival }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <h3 class="festival-calendar__subhead">Upcoming</h3>
+  <ul class="festival-calendar__agenda">
+    {% for event in events %}
+      <li class="festival-calendar__event">
+        <div class="festival-calendar__event-main">
+          <span class="festival-calendar__event-name">{{ event.name }}</span>
+          <span class="festival-calendar__event-date">{{ event.date|dmy }}</span>
+          {% if event.greeting %}<span class="festival-calendar__greeting">{{ event.greeting }}</span>{% endif %}
+        </div>
+        <span class="festival-calendar__countdown">
+          {% if event.days_until == 0 %}Today{% else %}in {{ event.days_until }} day{{ event.days_until|pluralize }}{% endif %}
+        </span>
+        {% if event.create_url %}
+          <a class="btn btn--secondary festival-calendar__cta" href="{{ event.create_url }}">Create campaign</a>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="festival-calendar__event">No festivals scheduled.</li>
+    {% endfor %}
+  </ul>
+</section>

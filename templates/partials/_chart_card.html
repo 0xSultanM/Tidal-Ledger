@@ -1,0 +1,51 @@
+{% comment %}
+Component: .chart-card — fixed-height Chart.js wrapper + a11y table (02 §4.5)
+Context vars:
+  chart_id        — DOM id suffix for the canvas (required)
+  title           — card heading (required)
+  subtitle        — optional helper line
+  kind            — line | bar | donut | hbar (data-chart-type for WP-0.4 JS)
+  src             — optional JSON endpoint URL (data-chart-src)
+  aria_label      — optional richer description for the canvas
+  fallback_columns, fallback_rows — optional table data for screen readers
+  loading         — when true, render the skeleton hook instead of the canvas
+No JS is initialised here; the styleguide shows markup only (WP-0.4 wires it).
+Example:
+  {% include "partials/_chart_card.html" with chart_id="sales" title="Sales trend" kind="line" %}
+{% endcomment %}
+<section class="chart-card" data-chart-card>
+  <header class="chart-card__head">
+    <h3 class="chart-card__title">{{ title }}</h3>
+    {% if subtitle %}<p class="chart-card__subtitle">{{ subtitle }}</p>{% endif %}
+  </header>
+  <div class="chart-card__body">
+    {% if loading %}
+      {% include "partials/_skeleton_chart.html" %}
+    {% elif fallback_columns and fallback_rows %}
+      <canvas id="chart-{{ chart_id }}"
+              class="chart-card__canvas"
+              role="img"
+              aria-label="{{ aria_label|default:title }}"
+              data-chart-type="{{ kind|default:'line' }}"
+              {% if src %}data-chart-src="{{ src }}"{% endif %}></canvas>
+    {% else %}
+      <canvas id="chart-{{ chart_id }}"
+              class="chart-card__canvas"
+              role="img"
+              aria-label="{{ aria_label|default:title }}"
+              data-chart-type="{{ kind|default:'line' }}"
+              {% if src %}data-chart-src="{{ src }}"{% endif %}></canvas>
+      <div class="skeleton skeleton--chart" data-chart-skeleton aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--60"></span>
+        <span class="skeleton__bar skeleton__bar--80"></span>
+        <span class="skeleton__bar skeleton__bar--40"></span>
+      </div>
+    {% endif %}
+  </div>
+  {% if fallback_columns and fallback_rows %}
+    <details class="chart-card__data">
+      <summary>View data table</summary>
+      {% include "partials/_table.html" with columns=fallback_columns rows=fallback_rows %}
+    </details>
+  {% endif %}
+</section>

@@ -1,0 +1,60 @@
+{% extends "automation/_base.html" %}
+{% load ui %}
+
+{% block title %}{{ page_title }} · B2B Business Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'automation:festival_list' %}">Back to calendar</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'automation:festival_list' %}">Festival calendar</a>
+    <span aria-hidden="true">/</span>
+    <span>{% if is_edit %}Edit{% else %}Add{% endif %}</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="automation-builder">
+  <header class="automation-head">
+    <div>
+      <p class="automation-head__eyebrow">Festival calendar</p>
+      <h1 class="automation-head__title">{% if is_edit %}Edit “{{ event.name }}”{% else %}Add a festival{% endif %}</h1>
+      <p class="automation-head__subtitle">
+        The reminder window controls when the next-festival banner suggests a
+        campaign — 21 days before is the usual lead time.
+      </p>
+    </div>
+  </header>
+
+  <form class="campaign-scheduler__card" method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">
+        <strong>Could not save this festival.</strong>
+        <ul>
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% include "partials/_field.html" with field=form.name %}
+    {% include "partials/_field.html" with field=form.date %}
+    {% include "partials/_field.html" with field=form.kind %}
+    {% include "partials/_field.html" with field=form.greeting_tag %}
+    {% include "partials/_field.html" with field=form.remind_before_days %}
+
+    <footer class="campaign-actions">
+      <button type="submit" class="btn btn--primary">{% if is_edit %}Save changes{% else %}Add festival{% endif %}</button>
+      <a class="btn btn--ghost" href="{% url 'automation:festival_list' %}">Cancel</a>
+      {% if is_edit %}
+        <a class="btn btn--ghost" href="{% url 'automation:festival_delete' event.pk %}">Remove</a>
+      {% endif %}
+    </footer>
+  </form>
+</div>
+{% endblock %}

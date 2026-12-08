@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Styleguide · B2B Business Manager{% endblock %}
+{% block page_class %}page-styleguide{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="sg" aria-label="Breadcrumb">
+    <p class="sg-note">Design system / <strong>Styleguide</strong></p>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="sg">
+
+  <header class="sg-section">
+    <h1 class="sg-title">Component library</h1>
+    <p class="sg-note">
+      Living reference for the 12 components in 02 §4. Tokens come from
+      <span class="sg-code">app.css</span>; component rules live in
+      <span class="sg-code">components.css</span>. Everything below is plain
+      server-rendered HTML — no JavaScript is required to read this page.
+    </p>
+    <nav class="sg-anchor-nav" aria-label="Component index">
+      <a class="chip" href="#stat-cards">1 Stat card</a>
+      <a class="chip" href="#tables">2 Table</a>
+      <a class="chip" href="#fields">3 Form field</a>
+      <a class="chip" href="#badges">4 Badge</a>
+      <a class="chip" href="#charts">5 Chart card</a>
+      <a class="chip" href="#empty">6 Empty state</a>
+      <a class="chip" href="#toasts">7 Toast</a>
+      <a class="chip" href="#modals">8 Modal / sheet</a>
+      <a class="chip" href="#thread">9 Thread</a>
+      <a class="chip" href="#pipeline">10 Pipeline</a>
+      <a class="chip" href="#scheduler">11 Scheduler + festivals</a>
+      <a class="chip" href="#nav">12 Navigation</a>
+      <a class="chip" href="#supporting">Filters · Pagination · Skeleton</a>
+    </nav>
+  </header>
+
+  <!-- 1 · Stat cards -->
+  <section class="sg-section" id="stat-cards">
+    <h2 class="sg-title"><span class="sg-title__num">1</span>Stat cards</h2>
+    <p class="sg-note">Label, big tabular number, delta chip with text (never arrow-only). The whole card links to its detail screen.</p>
+    <div class="sg-grid">
+      <a class="stat-card" href="#stat-cards">
+        <span class="stat-card__label">Stock value</span>
+        <span class="stat-card__value" data-count="1250000" data-count-prefix="৳ " data-count-suffix=".00">{{ 1250000|taka }}</span>
+        <span class="stat-card__delta stat-card__delta--up">
+          <span class="stat-card__arrow" aria-hidden="true">▲</span>
+          +8% MoM
+        </span>
+        <span class="stat-card__hint">Across 4 locations</span>
+      </a>
+      {% include "partials/_stat_card.html" with label="In-transit orders" value="7" delta="−3 since Monday" delta_dir="down" url="#stat-cards" %}
+      {% include "partials/_stat_card.html" with label="Open tickets" value="12" url="#stat-cards" hint="Oldest unanswered: 2h" %}
+      {% include "partials/_stat_card.html" with label="Cash position" value=482500.50|taka url="#stat-cards" %}
+    </div>
+  </section>
+
+  <!-- 2 · Table -->
+  <section class="sg-section" id="tables">
+    <h2 class="sg-title"><span class="sg-title__num">2</span>Table → mobile card list</h2>
+    <p class="sg-note">
+      Same markup at every size. Under 768px each row becomes a card and every
+      <span class="sg-code">&lt;td&gt;</span> prints its
+      <span class="sg-code">data-label</span> via CSS. Low-stock rows use the
+      amber left-border hook (<span class="sg-code">is-low-stock</span>).
+    </p>
+    {% include "partials/_table.html" with columns=table_columns rows=table_rows caption="Stock snapshot — 8 December 2026" %}
+  </section>
+
+  <!-- 3 · Form fields -->
+  <section class="sg-section" id="fields">
+    <h2 class="sg-title"><span class="sg-title__num">3</span>Form fields</h2>
+    <p class="sg-note">Label above a 48px input, help text below, inline error with <span class="sg-code">aria-describedby</span>. Error summary at the top of a failed form.</p>
+    <div class="sg-grid sg-grid--2">
+      <div class="sg-demo">
+        <h3 class="sg-group-label">Default state</h3>
+        <form method="post" action="#fields">
+          {% csrf_token %}
+          {% include "partials/_field.html" with field=demo_form.customer %}
+          {% include "partials/_field.html" with field=demo_form.amount %}
+          {% include "partials/_field.html" with field=demo_form.due_date %}
+          {% include "partials/_field.html" with field=demo_form.notes %}
+          <div class="sg-row">
+            <button type="submit" class="btn btn--primary">Save</button>
+            <a class="btn btn--ghost" href="#fields">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="sg-demo">
+        <h3 class="sg-group-label">Failed submit</h3>
+        {% if error_form.errors %}
+          <div class="form-errors" role="alert">
+            <strong>Please fix the errors below.</strong>
+            <ul>
+              {% for error in error_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+              {% for field in error_form %}
+                {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        <form method="post" action="#fields">
+          {% csrf_token %}
+          {% include "partials/_field.html" with field=error_form.customer %}
+          {% include "partials/_field.html" with field=error_form.amount %}
+          {% include "partials/_field.html" with field=error_form.email %}
+        </form>
+      </div>
+    </div>
+
+    <h3 class="sg-group-label">Sticky mobile save bar</h3>
+    <div class="sg-demo">
+      <div class="save-bar">
+        <a class="btn btn--ghost" href="#fields">Cancel</a>
+        <button type="button" class="btn btn--primary">Save invoice</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Badges -->
+  <section class="sg-section" id="badges">
+    <h2 class="sg-title"><span class="sg-title__num">4</span>Badges — full status map (02 §3.3)</h2>
+    <p class="sg-note">Every badge is an 8px dot plus a text label. Colour is never the only signal.</p>
+    {% for group in badge_groups %}
+      <h3 class="sg-group-label">{{ group.name }}</h3>
+      <div class="sg-badge-row">
+        {% for item in group.values %}
+          {% include "partials/_badge.html" with value=item.0 %}
+          <span class="sg-code">{{ item.0 }}</span>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </section>
+
+  <!-- 5 · Chart cards -->
+  <section class="sg-section" id="charts">
+    <h2 class="sg-title"><span class="sg-title__num">5</span>Chart card</h2>
+    <p class="sg-note">
+      Fixed 240px desktop / 200px mobile height. Canvas carries
+      <span class="sg-code">role="img"</span> and an adjacent data table for
+      accessibility; the live demo below reads its JSON config in
+      <span class="sg-code">charts.js</span> and keeps the table as fallback.
+    </p>
+    <div class="sg-grid sg-grid--2">
+      {% include "partials/_chart_card.html" with chart_id="sales-trend" title="Sales trend" subtitle="Last 30 days · BDT" kind="line" aria_label="Sales trend for the last 30 days" fallback_columns=chart_columns fallback_rows=chart_rows %}
+      {% include "partials/_chart_card.html" with chart_id="aging" title="Payable aging" subtitle="Buckets 0–30 / 31–60 / 61–90 / 90+" kind="donut" %}
+    </div>
+
+    <div class="sg-demo">
+      <section class="chart-card" data-chart>
+        <header class="chart-card__head">
+          <h3 class="chart-card__title">Sales trend · live Chart.js</h3>
+          <p class="chart-card__subtitle">Last 6 months · BDT (WP-0.4 demo)</p>
+        </header>
+        <div class="chart-card__body">
+          <canvas id="chart-sg-sales" class="chart-card__canvas" role="img"
+                  aria-label="Monthly sales and target trend from July to December 2026"></canvas>
+          <script type="application/json">
+          {
+            "type": "line",
+            "labels": ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            "datasets": [
+              {"label": "Sales", "data": [620000, 685000, 745000, 810000, 845000, 932500]},
+              {"label": "Target", "data": [650000, 700000, 750000, 800000, 850000, 900000], "borderDash": [6, 4]}
+            ]
+          }
+          </script>
+        </div>
+        <details class="chart-card__data">
+          <summary>View data table</summary>
+          {% include "partials/_table.html" with columns=chart_columns rows=chart_rows %}
+        </details>
+      </section>
+    </div>
+  </section>
+
+  <!-- 6 · Empty state -->
+  <section class="sg-section" id="empty">
+    <h2 class="sg-title"><span class="sg-title__num">6</span>Empty state</h2>
+    {% include "partials/_empty.html" with title="No open tickets" message="The inbox is clear. Enjoy the quiet." action_label="View closed tickets" action_url="#empty" secondary_label="Create an internal ticket" secondary_url="#empty" %}
+  </section>
+
+  <!-- 7 · Toast -->
+  <section class="sg-section" id="toasts">
+    <h2 class="sg-title"><span class="sg-title__num">7</span>Toast</h2>
+    <p class="sg-note">Live toasts slide in and auto-dismiss after 4s; the specimens below stay for reference. At most one action (Undo). Types are success, error, info.</p>
+    <div class="sg-stack" data-toast-demo>
+      {% include "partials/_toast.html" with message="Order IMP-2026-014 marked delivered." type="success" action_label="Undo" action_url="#toasts" %}
+      {% include "partials/_toast.html" with message="Could not send the campaign — retry from the send log." type="error" %}
+      {% include "partials/_toast.html" with message="Preparing CSV export…" type="info" %}
+    </div>
+    <div class="sg-row">
+      <button type="button" class="btn btn--primary"
+              data-toast-trigger
+              data-toast-message="Order IMP-2026-014 marked delivered."
+              data-toast-type="success">Show success toast</button>
+      <button type="button" class="btn btn--ghost"
+              data-toast-trigger
+              data-toast-message="Could not send the campaign — retry from the send log."
+              data-toast-type="error">Show error toast</button>
+    </div>
+  </section>
+
+  <!-- 8 · Modal / sheet -->
+  <section class="sg-section" id="modals">
+    <h2 class="sg-title"><span class="sg-title__num">8</span>Modal / bottom sheet</h2>
+    <p class="sg-note">
+      Desktop centred modal; the same element becomes a bottom sheet under
+      768px. Destructive actions confirm through this component, never through
+      native browser dialogs.
+    </p>
+    <div class="sg-grid sg-grid--2">
+      <div class="sg-demo">
+        {% include "partials/_modal.html" with modal_id="sg-payment" title="Record payment" body="Enter the amount received against INV-2026-088." confirm_label="Record payment" cancel_label="Cancel" static_demo=True %}
+      </div>
+      <div class="sg-demo">
+        <div class="sheet">
+          <h3 class="sg-group-label">Bottom sheet · Filters</h3>
+          <div class="sg-badge-row">
+            <span class="chip chip--active">Low stock <span class="chip__x">×</span></span>
+            <span class="chip">Dhaka warehouse</span>
+            <span class="chip">Imported</span>
+          </div>
+          <div class="sg-row">
+            <button type="button" class="btn btn--primary">Apply · 3</button>
+            <button type="button" class="btn btn--ghost">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <button type="button" class="btn btn--danger" data-modal-open="sg-delete">Delete stock item…</button>
+    </div>
+    {% include "partials/_modal.html" with modal_id="sg-delete" title="Delete stock item?" body="This cannot be undone. The item will disappear from every stock list." confirm_label="Delete item" danger=True %}
+  </section>
+
+  <!-- 9 · Thread -->
+  <section class="sg-section" id="thread">
+    <h2 class="sg-title"><span class="sg-title__num">9</span>Ticket thread</h2>
+    <p class="sg-note">Newest at the bottom. Staff replies right/teal, customer messages left/gray, status changes centred meta, internal notes amber.</p>
+    {% include "partials/_thread.html" with messages=thread_messages %}
+  </section>
+
+  <!-- 10 · Pipeline -->
+  <section class="sg-section" id="pipeline">
+    <h2 class="sg-title"><span class="sg-title__num">10</span>Sales pipeline</h2>
+    <p class="sg-note">Desktop kanban, mobile stage chips + stacked cards. Stage moves are links/buttons — no drag-and-drop.</p>
+    {% include "partials/_pipeline.html" with stages=pipeline_stages %}
+  </section>
+
+  <!-- 11 · Campaign scheduler + festival calendar -->
+  <section class="sg-section" id="scheduler">
+    <h2 class="sg-title"><span class="sg-title__num">11</span>Campaign scheduler + festival calendar</h2>
+    <p class="sg-note">Four numbered steps on one page, SMS counter, local "quick pick" chips. Festival calendar: month grid on desktop, agenda + countdown cards on mobile.</p>
+    <div class="sg-stack">
+      {% include "partials/_campaign_scheduler.html" with campaign_name="Eid-ul-Adha — loyal customers" audience="Loyal customers · Dhaka" audience_count=128 channel="SMS" subject="" body="Eid Mubarak, {name}! Our festive collection is ready — enjoy free delivery this week." sms_length=92 scheduled_at="2026-12-22T10:00" %}
+      {% include "partials/_festival_calendar.html" with month_label="December 2026" weekdays=weekdays weeks=festival_weeks events=festival_events %}
+    </div>
+  </section>
+
+  <!-- 12 · Navigation -->
+  <section class="sg-section" id="nav">
+    <h2 class="sg-title"><span class="sg-title__num">12</span>Navigation</h2>
+    <p class="sg-note">256px desktop sidebar, drawer under 1024px, bottom bar with ≤5 items under 768px. Active item = accent-soft background + 3px teal bar.</p>
+    <div class="sg-nav-demo">
+      <nav class="nav" aria-label="Sample sidebar">
+        <div class="nav__group">
+          <p class="nav__group-label">Workspace</p>
+          <ul class="nav__list">
+            {% for label, active in nav_items %}
+              <li>
+                <a class="nav__item{% if active %} is-active{% endif %}" href="#nav">
+                  <span class="nav__icon" aria-hidden="true">◆</span>
+                  <span class="nav__label">{{ label }}</span>
+                  {% if label == "Inventory" %}<span class="nav__badge">3</span>{% endif %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="nav__divider"></div>
+        <div class="nav__group">
+          <ul class="nav__list">
+            <li>
+              <a class="nav__item" href="#nav">
+                <span class="nav__icon" aria-hidden="true">◆</span>
+                <span class="nav__label">Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Supporting: filters, pagination, skeleton -->
+  <section class="sg-section" id="supporting">
+    <h2 class="sg-title"><span class="sg-title__num">+</span>Filters · Pagination · Skeleton</h2>
+
+    <h3 class="sg-group-label">Filters bar + removable chips</h3>
+    {% include "partials/_filters.html" with q="panjabi" placeholder="Search item or SKU…" filters=filter_chips filters_count=1 export_url="#" %}
+
+    <h3 class="sg-group-label">Pagination (numbered desktop · Load more mobile)</h3>
+    {% include "partials/_pagination.html" with page_obj=page_obj querystring=querystring %}
+
+    <h3 class="sg-group-label">Skeleton loading state</h3>
+    <div class="sg-demo">
+      {% include "partials/_skeleton_chart.html" with label="Loading sales chart…" %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/charts.js' %}" defer></script>
+{% endblock %}

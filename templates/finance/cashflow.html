@@ -1,0 +1,86 @@
+{% extends "finance/_base.html" %}
+{% load static %}
+{% load ui %}
+
+{% block title %}Cash flow · B2B Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--secondary" href="{% url 'finance:budget_list' %}">Budgets</a>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Cash flow</h1>
+      <p class="finance-subtitle">
+        Inflow, outflow and net cash for the last 12 months.
+        The series is server-rendered from <code>cashflow_series()</code>;
+        WP-2.8 will serve the same payload from
+        <code>/api/dashboard/cashflow.json</code>.
+      </p>
+    </div>
+    <a class="btn btn--secondary finance-head__action" href="{% url 'finance:budget_list' %}">Budgets</a>
+  </header>
+
+  <div class="finance-summary">
+    {% include "partials/_stat_card.html" with label="Inflow (12 mo)" value=totals.inflow|taka %}
+    {% include "partials/_stat_card.html" with label="Outflow (12 mo)" value=totals.outflow|taka %}
+    {% include "partials/_stat_card.html" with label="Net (12 mo)" value=totals.net|taka %}
+  </div>
+
+  <section class="chart-card">
+    <header class="chart-card__head">
+      <h2 class="chart-card__title">Monthly inflow vs outflow</h2>
+      <p class="chart-card__subtitle">Bars = cash in / cash out · line = net · BDT</p>
+    </header>
+    <div class="chart-card__body">
+      <canvas id="chart-cashflow" class="chart-card__canvas" role="img"
+              aria-label="Monthly cash inflow, outflow and net for the last 12 months"
+              data-chart data-chart-type="bar"></canvas>
+      <script type="application/json">{{ chart_config_json|safe }}</script>
+      <div class="skeleton skeleton--chart" data-chart-skeleton aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--60"></span>
+        <span class="skeleton__bar skeleton__bar--80"></span>
+        <span class="skeleton__bar skeleton__bar--40"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="finance-card">
+    <header class="finance-card__head">
+      <h2 class="finance-card__title">Monthly detail</h2>
+      <p class="finance-card__meta">The same numbers as the chart, in a table.</p>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Monthly cash inflow, outflow and net</caption>
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col" class="table__th--num">Inflow</th>
+            <th scope="col" class="table__th--num">Outflow</th>
+            <th scope="col" class="table__th--num">Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td data-label="Month" class="table__cell--primary">{{ row.label }}</td>
+              <td data-label="Inflow" class="table__cell--num">{{ row.inflow|taka }}</td>
+              <td data-label="Outflow" class="table__cell--num">{{ row.outflow|taka }}</td>
+              <td data-label="Net" class="table__cell--num{% if row.net < 0 %} finance-num--negative{% endif %}">
+                {{ row.net|taka }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/charts.js' %}" defer></script>
+{% endblock %}

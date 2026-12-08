@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Search · B2B Business Manager{% endblock %}
+{% block page_class %}page-search{% endblock %}
+
+{% block content %}
+  <section aria-labelledby="search-title">
+    <h1 id="search-title">Global search</h1>
+    {% if query %}
+      <p class="text-muted mt-2">Results for “{{ query }}”.</p>
+    {% endif %}
+    {% include "partials/_empty.html" with title="Search arrives in M4" message="Jump-to-record search for customers, products and ticket numbers is scheduled for Wave M4. Until then, use the module lists from the sidebar." action_label="Back to dashboard" action_url="/" %}
+  </section>
+{% endblock %}

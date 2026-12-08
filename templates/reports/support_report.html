@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Client satisfaction report · B2B Business Manager{% endblock %}
+{% block page_class %}page-reports-support{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/apps/finance.css' %}">{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--ghost" href="{% url 'core:reports_hub' %}">All reports</a>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'dashboard:home_view' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'core:reports_hub' %}">Reports</a>
+    <span aria-hidden="true">/</span>
+    <span>Client satisfaction</span>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page" data-report="support">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Client satisfaction report</h1>
+      <p class="finance-subtitle">
+        Ticket volume, response speed and resolution rate for tickets created
+        in the selected range.
+      </p>
+    </div>
+  </header>
+
+  {% include "reports/_range_bar.html" %}
+
+  <div class="finance-summary">
+    {% include "partials/_stat_card.html" with label="Tickets" value=ticket_total %}
+    {% include "partials/_stat_card.html" with label="Resolution rate" value=resolution_display %}
+    {% include "partials/_stat_card.html" with label="Avg first response" value=avg_first_response_display %}
+    {% include "partials/_stat_card.html" with label="Awaiting resolution" value=open_count %}
+  </div>
+
+  <section class="finance-card" data-report-table="status">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Tickets by status</h2>
+        <p class="finance-card__meta">{{ ticket_total }} ticket{{ ticket_total|pluralize }} · {{ range_label }}</p>
+      </div>
+      <a class="btn btn--ghost" data-report-export="status" href="{{ export_urls.status }}">Export selected CSV</a>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Ticket volume by status</caption>
+        <thead>
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col" class="table__th--num">Tickets</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ticket_rows %}
+            <tr>
+              <td data-label="Status" class="table__cell--primary">{% include "partials/_badge.html" with value=row.value %}</td>
+              <td data-label="Tickets" class="table__cell--num">{{ row.count }}</td>
+            </tr>
+          {% empty %}
+            <tr class="table__empty-row">
+              <td colspan="2" data-label="Status"><span class="table__empty">No tickets in this range.</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" data-label="Total">Total</th>
+            <td data-label="Tickets" class="table__cell--num">{{ ticket_total }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="finance-card" data-report-table="source">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Tickets by source</h2>
+        <p class="finance-card__meta">WhatsApp, Messenger, email, phone and portal</p>
+      </div>
+      <a class="btn btn--ghost" data-report-export="source" href="{{ export_urls.source }}">Export selected CSV</a>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Ticket volume by intake source</caption>
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col" class="table__th--num">Tickets</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in source_rows %}
+            <tr>
+              <td data-label="Source" class="table__cell--primary">{{ row.label }}</td>
+              <td data-label="Tickets" class="table__cell--num">{{ row.count }}</td>
+            </tr>
+          {% empty %}
+            <tr class="table__empty-row">
+              <td colspan="2" data-label="Source"><span class="table__empty">No tickets in this range.</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" data-label="Total">Total</th>
+            <td data-label="Tickets" class="table__cell--num">{{ ticket_total }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="finance-card" data-report-table="summary">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Satisfaction summary</h2>
+        <p class="finance-card__meta">Resolution rate and first-response speed</p>
+      </div>
+      <a class="btn btn--ghost" data-report-export="summary" href="{{ export_urls.summary }}">Export selected CSV</a>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sr-only">Satisfaction summary</caption>
+        <thead>
+          <tr>
+            <th scope="col">Tickets</th>
+            <th scope="col" class="table__th--num">Resolved</th>
+            <th scope="col" class="table__th--num">Resolution rate</th>
+            <th scope="col" class="table__th--num">Avg first response</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Tickets" class="table__cell--primary">{{ ticket_total }}</td>
+            <td data-label="Resolved" class="table__cell--num">{{ resolved_count }}</td>
+            <td data-label="Resolution rate" class="table__cell--num">{{ resolution_display }}</td>
+            <td data-label="Avg first response" class="table__cell--num">{{ avg_first_response_display }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll('[data-action="print-report"]').forEach(function (button) {
+      button.addEventListener('click', function () { window.print(); });
+    });
+  })();
+</script>
+{% endblock %}
