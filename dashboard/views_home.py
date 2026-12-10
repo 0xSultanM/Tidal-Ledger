@@ -122,7 +122,7 @@ def _manager_context(summary):
     team = services.team_summary()
     trend = _trend_payload(
         services.sales_trend(30),
-        reports_url=reverse("sales:sales_analytics"),
+        reports_url=reverse("dashboard:marketing_analytics"),
     )
     return {
         "summary": summary,

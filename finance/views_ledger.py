@@ -9,32 +9,106 @@ its own. Budget CRUD lives in ``views_budget.py`` next to its URL module.
 from __future__ import annotations
 
 import csv
+from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Q, Sum
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 
 from accounts.models import Role
 from core.mixins import role_required
-from core.views_global import stub_page
 from finance.api import cashflow_payload
 from finance.forms import LedgerEntryForm
-from finance.models import INFLOW_TYPES, OUTFLOW_TYPES, FinanceType, LedgerEntry
+from finance.models import (
+    INFLOW_TYPES,
+    OUTFLOW_TYPES,
+    FinanceType,
+    LedgerEntry,
+    Payable,
+    PayStatus,
+    Receivable,
+)
 from finance.services import post_ledger
 
 ZERO = Decimal("0.00")
 PAGE_SIZE = 20
 
-#: The overview stays a placeholder until the dashboard-data wave (WP-2.8).
-finance_overview = stub_page("Finance overview", name="finance_overview")
-
 _FINANCE_ROLES = (Role.MANAGER, Role.HR_FINANCE)
+
+
+# ---------------------------------------------------------------------------
+# H1 — Funds overview
+# ---------------------------------------------------------------------------
+
+
+@role_required(*_FINANCE_ROLES)
+def finance_overview(request):
+    """Cash position, open AR/AP and the last 12 months of cash movement."""
+    today = timezone.localdate()
+    horizon = today + timedelta(days=14)
+
+    receivables = Receivable.objects.exclude(status=PayStatus.PAID)
+    payables = Payable.objects.exclude(status=PayStatus.PAID)
+
+    ar = receivables.aggregate(total=Sum("amount"), count=Count("id"))
+    ap = payables.aggregate(total=Sum("amount"), count=Count("id"))
+    ar_total = ar["total"] or ZERO
+    ap_total = ap["total"] or ZERO
+
+    ar_overdue = receivables.filter(due_date__lt=today)
+    ap_overdue = payables.filter(due_date__lt=today)
+    ar_overdue_stats = ar_overdue.aggregate(
+        total=Sum("amount"), count=Count("id")
+    )
+    ap_overdue_stats = ap_overdue.aggregate(
+        total=Sum("amount"), count=Count("id")
+    )
+
+    payables_soon = payables.filter(due_date__gte=today, due_date__lte=horizon)
+    payables_soon_stats = payables_soon.aggregate(
+        total=Sum("amount"), count=Count("id")
+    )
+
+    cashflow = cashflow_payload(months=12)
+    overdue_receivables = list(
+        ar_overdue.select_related("customer").order_by("due_date", "id")[:5]
+    )
+    payables_due = list(
+        payables_soon.select_related("supplier").order_by("due_date", "id")[:5]
+    )
+    recent_entries = list(
+        LedgerEntry.objects.filter(date__lte=today).order_by("-date", "-id")[:8]
+    )
+
+    return render(
+        request,
+        "finance/overview.html",
+        {
+            "page_title": "Funds overview",
+            "cash_position": ar_total - ap_total,
+            "ar_total": ar_total,
+            "ar_count": ar["count"] or 0,
+            "ar_overdue_count": ar_overdue_stats["count"] or 0,
+            "ar_overdue_total": ar_overdue_stats["total"] or ZERO,
+            "ap_total": ap_total,
+            "ap_count": ap["count"] or 0,
+            "ap_overdue_count": ap_overdue_stats["count"] or 0,
+            "ap_overdue_total": ap_overdue_stats["total"] or ZERO,
+            "payables_soon_total": payables_soon_stats["total"] or ZERO,
+            "payables_soon_count": payables_soon_stats["count"] or 0,
+            "cashflow": cashflow,
+            "overdue_receivables": overdue_receivables,
+            "payables_due": payables_due,
+            "recent_entries": recent_entries,
+        },
+    )
 
 
 # ---------------------------------------------------------------------------

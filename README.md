@@ -95,6 +95,22 @@ matrices and the 2-second assertions are documented in
 [`docs/testing.md`](docs/testing.md) and
 [`docs/report/06-testing-evidence.md`](docs/report/06-testing-evidence.md).
 
+## Demo data on Vercel
+
+The production build seeds the demo only when `DEMO_SEED=1` is set in the
+Vercel Production environment. The guard runs after `migrate` and
+`collectstatic`:
+
+```bash
+python manage.py ensure_demo_data --refresh-stale
+```
+
+An empty database receives the full `--scale demo` dataset. A partial database,
+or one whose CRM dates are still anchored in the future, is rebuilt with
+presentation dates so the funds overview and analytics screens show the story.
+A current dataset is left unchanged, so later deploys do not duplicate rows.
+Remove `DEMO_SEED` to disable the build-time seed.
+
 ## Golden database
 
 `data/demo/db.sqlite3` is the committed offline fallback, built with

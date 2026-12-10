@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py migrate --noinput && DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py collectstatic --noinput",
+  "buildCommand": "DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py migrate --noinput && DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py collectstatic --noinput && if [ \"$DEMO_SEED\" = \"1\" ]; then DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py ensure_demo_data --refresh-stale; fi",
   "outputDirectory": "public",
   "functions": {
     "api/index.py": {

@@ -45,7 +45,7 @@ RANGE_LABELS = {
     "year": "This year",
     "all": "All time",
 }
-DEFAULT_RANGE = "month"
+DEFAULT_RANGE = "all"
 
 
 # ---------------------------------------------------------------------------
@@ -389,7 +389,7 @@ def marketing_analytics(request):
     ]
 
     context = {
-        "page_title": "Marketing analytics",
+        "page_title": "Sales analytics",
         "dashboard_subtitle": (
             "Sales, demand, pipeline, lead sources and ticket volume "
             "for the selected period."

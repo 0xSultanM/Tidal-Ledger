@@ -148,10 +148,10 @@ class PageTests(AnalyticsFixture):
         self.assertContains(response, 'href="?range=quarter"')
         self.assertContains(response, 'aria-current="true"')
 
-    def test_unknown_range_falls_back_to_month(self):
+    def test_unknown_range_falls_back_to_all(self):
         self.login_as(Role.MARKETING)
         response = self.client.get(self.url, {"range": "decade"})
-        self.assertEqual(response.context["range_key"], "month")
+        self.assertEqual(response.context["range_key"], "all")
 
     def test_range_changes_bucket_count(self):
         self.login_as(Role.MARKETING)

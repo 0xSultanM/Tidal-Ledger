@@ -1,0 +1,154 @@
+{% extends "finance/_base.html" %}
+{% load static %}
+{% load ui %}
+
+{% block title %}Funds overview · B2B Manager{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="{% url 'finance:ledger_create' %}">New entry</a>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page finance-overview">
+  <header class="finance-head">
+    <div>
+      <h1 class="finance-title">Funds overview</h1>
+      <p class="finance-subtitle">
+        Cash position, open receivables and payables, and the last 12 months of
+        cash movement. Values update as ledger entries are posted.
+      </p>
+    </div>
+    <a class="btn btn--secondary finance-head__action" href="{% url 'finance:cashflow' %}">Cash flow</a>
+  </header>
+
+  <div class="finance-summary">
+    {% include "partials/_stat_card.html" with label="Cash position" value=cash_position|taka hint="Receivables less payables" %}
+    {% include "partials/_stat_card.html" with label="Receivables" value=ar_total|taka hint="Open invoices" %}
+    {% include "partials/_stat_card.html" with label="Payables" value=ap_total|taka hint="Open bills" %}
+    {% include "partials/_stat_card.html" with label="Net cash (12 mo)" value=cashflow.totals.net|taka hint="Inflow less outflow" %}
+  </div>
+
+  <section class="chart-card">
+    <header class="chart-card__head">
+      <h2 class="chart-card__title">Cash inflow / outflow</h2>
+      <p class="chart-card__subtitle">
+        Monthly, last 12 months · net {{ cashflow.totals.net|taka }}
+      </p>
+    </header>
+    <div class="chart-card__body">
+      <canvas id="chart-overview-cashflow" class="chart-card__canvas" role="img"
+              aria-label="Monthly cash inflow, outflow and net for the last 12 months"
+              data-chart data-chart-type="bar"></canvas>
+      <script type="application/json">{{ cashflow.config_json|safe }}</script>
+      <div class="skeleton skeleton--chart" data-chart-skeleton aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--60"></span>
+        <span class="skeleton__bar skeleton__bar--80"></span>
+        <span class="skeleton__bar skeleton__bar--40"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="finance-overview-grid">
+    <section class="finance-card">
+      <header class="finance-card__head">
+        <div>
+          <h2 class="finance-card__title">Overdue receivables</h2>
+          <p class="finance-card__meta">
+            {{ ar_overdue_count }} past due · {{ ar_overdue_total|taka }} outstanding
+          </p>
+        </div>
+        <a class="finance-card__link" href="{% url 'finance:receivable_list' %}">View all →</a>
+      </header>
+      {% if overdue_receivables %}
+        <ul class="finance-list">
+          {% for row in overdue_receivables %}
+            <li>
+              <a class="finance-list__row" href="{% url 'finance:receivable_list' %}?highlight={{ row.pk }}">
+                <span class="finance-list__main">
+                  <span class="finance-list__title">{{ row.customer.name }}</span>
+                  <span class="finance-list__meta">Due {{ row.due_date|dmy }} · {{ row.aging_days }} days late</span>
+                </span>
+                <span class="finance-list__value">{{ row.amount|taka }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include "partials/_empty.html" with title="Nothing overdue" message="All receivables are inside their due date." action_label="Open receivables" action_url="/finance/receivables/" %}
+      {% endif %}
+    </section>
+
+    <section class="finance-card">
+      <header class="finance-card__head">
+        <div>
+          <h2 class="finance-card__title">Payables due soon</h2>
+          <p class="finance-card__meta">
+            {{ payables_soon_count }} due in 14 days · {{ ap_overdue_count }} overdue · {{ payables_soon_total|taka }}
+          </p>
+        </div>
+        <a class="finance-card__link" href="{% url 'finance:payable_list' %}">View all →</a>
+      </header>
+      {% if payables_due %}
+        <ul class="finance-list">
+          {% for row in payables_due %}
+            <li>
+              <a class="finance-list__row" href="{% url 'finance:payable_list' %}?highlight={{ row.pk }}">
+                <span class="finance-list__main">
+                  <span class="finance-list__title">{{ row.supplier.name }}</span>
+                  <span class="finance-list__meta">Due {{ row.due_date|dmy }}{% if row.aging_days %} · {{ row.aging_days }} days late{% endif %}</span>
+                </span>
+                <span class="finance-list__value">{{ row.amount|taka }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include "partials/_empty.html" with title="No payables due" message="Nothing falls due in the next two weeks." action_label="Open payables" action_url="/finance/payables/" %}
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="finance-card">
+    <header class="finance-card__head">
+      <div>
+        <h2 class="finance-card__title">Recent ledger entries</h2>
+        <p class="finance-card__meta">The last eight cash movements, newest first.</p>
+      </div>
+      <a class="finance-card__link" href="{% url 'finance:ledger_list' %}">Open ledger →</a>
+    </header>
+    {% if recent_entries %}
+      <div class="table-wrap">
+        <table class="table finance-recent-table">
+          <caption class="sr-only">Recent ledger entries</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Type</th>
+              <th scope="col">Description</th>
+              <th scope="col" class="table__th--num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in recent_entries %}
+              <tr>
+                <td data-label="Date">{{ entry.date|dmy }}</td>
+                <td data-label="Type">{{ entry.get_type_display }}</td>
+                <td data-label="Description" class="table__cell--primary">{{ entry.description }}</td>
+                <td data-label="Amount" class="table__cell--num{% if not entry.is_inflow %} finance-num--negative{% endif %}">
+                  {% if entry.is_inflow %}+{% else %}−{% endif %}{{ entry.amount|taka }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include "partials/_empty.html" with title="No ledger entries yet" message="Post your first cash movement to start the ledger." action_label="New entry" action_url="/finance/ledger/new/" %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/charts.js' %}" defer></script>
+{% endblock %}

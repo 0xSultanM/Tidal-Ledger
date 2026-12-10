@@ -1870,6 +1870,11 @@ class _Seeder:
 
         from django.utils import timezone
 
+        from automation.models import (
+            Campaign,
+            NotificationJob,
+            RecipientLog,
+        )
         from finance.models import (
             Invoice,
             InvoiceStatus,
@@ -1878,8 +1883,10 @@ class _Seeder:
             PayStatus,
             Receivable,
         )
+        from inventory.models import StockMovement
+        from sales.models import SalesOpportunity, StageEvent
         from supplychain.models import OrderStatus, SupplyOrder
-        from support.models import Ticket
+        from support.models import Ticket, TicketMessage
 
         today = timezone.localdate()
         delta = today - SEED_ANCHOR
@@ -1930,6 +1937,97 @@ class _Seeder:
         for entry in ledger:
             entry.date = shifted(entry.date)
         LedgerEntry.objects.bulk_update(ledger, ["date"])
+
+        # CRM dates live beside the financial dates.  Shift them by the same
+        # delta so "This month", lead sources, the pipeline trend and the
+        # ticket-volume chart show the seeded story whenever the demo runs.
+        def shifted_dt(value):
+            return value + delta if value else value
+
+        tickets = list(Ticket.objects.all())
+        for ticket in tickets:
+            ticket.created_at = shifted_dt(ticket.created_at)
+            ticket.updated_at = shifted_dt(ticket.updated_at)
+        Ticket.objects.bulk_update(tickets, ["created_at", "updated_at"])
+
+        messages = list(TicketMessage.objects.all())
+        for message in messages:
+            message.created_at = shifted_dt(message.created_at)
+            message.updated_at = shifted_dt(message.updated_at)
+        TicketMessage.objects.bulk_update(messages, ["created_at", "updated_at"])
+
+        opportunities = list(SalesOpportunity.objects.all())
+        for opportunity in opportunities:
+            opportunity.created_at = shifted_dt(opportunity.created_at)
+            opportunity.updated_at = shifted_dt(opportunity.updated_at)
+            opportunity.expected_close_date = shifted(
+                opportunity.expected_close_date
+            )
+            opportunity.closed_at = shifted(opportunity.closed_at)
+        SalesOpportunity.objects.bulk_update(
+            opportunities,
+            ["created_at", "updated_at", "expected_close_date", "closed_at"],
+        )
+        # A few generated deals can sit just after the anchor.  Shift the
+        # whole opportunity set again so the newest created_at is today; this
+        # keeps the CRM trend inside the analytics window on every run.
+        if opportunities:
+            latest_created = max(item.created_at for item in opportunities)
+            extra_days = (today - latest_created.date()).days
+            if extra_days < 0:
+                extra = timedelta(days=extra_days)
+                for item in opportunities:
+                    item.created_at += extra
+                    item.updated_at += extra
+                    item.expected_close_date += extra
+                    if item.closed_at:
+                        item.closed_at += extra
+                SalesOpportunity.objects.bulk_update(
+                    opportunities,
+                    ["created_at", "updated_at", "expected_close_date", "closed_at"],
+                )
+
+        stage_events = list(StageEvent.objects.all())
+        for event in stage_events:
+            event.created_at = shifted_dt(event.created_at)
+            event.updated_at = shifted_dt(event.updated_at)
+        StageEvent.objects.bulk_update(
+            stage_events, ["created_at", "updated_at"]
+        )
+
+        orders = list(SupplyOrder.objects.all())
+        for order in orders:
+            order.order_date = shifted(order.order_date)
+            order.expected_date = shifted(order.expected_date)
+        SupplyOrder.objects.bulk_update(
+            orders, ["order_date", "expected_date"]
+        )
+
+        movements = list(StockMovement.objects.all())
+        for movement in movements:
+            movement.created_at = shifted_dt(movement.created_at)
+        StockMovement.objects.bulk_update(movements, ["created_at"])
+
+        campaigns = list(Campaign.objects.all())
+        for campaign in campaigns:
+            campaign.scheduled_at = shifted_dt(campaign.scheduled_at)
+            campaign.created_at = shifted_dt(campaign.created_at)
+            campaign.updated_at = shifted_dt(campaign.updated_at)
+        Campaign.objects.bulk_update(
+            campaigns, ["scheduled_at", "created_at", "updated_at"]
+        )
+
+        jobs = list(NotificationJob.objects.all())
+        for job in jobs:
+            job.created_at = shifted_dt(job.created_at)
+            job.updated_at = shifted_dt(job.updated_at)
+        NotificationJob.objects.bulk_update(jobs, ["created_at", "updated_at"])
+
+        logs = list(RecipientLog.objects.all())
+        for log in logs:
+            log.created_at = shifted_dt(log.created_at)
+            log.updated_at = shifted_dt(log.updated_at)
+        RecipientLog.objects.bulk_update(logs, ["created_at", "updated_at"])
 
         now = timezone.now()
         resolved = list(

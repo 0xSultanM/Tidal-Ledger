@@ -417,7 +417,17 @@ def opportunity_follow_up(request, pk):
 
 
 # ---------------------------------------------------------------------------
-# Out-of-scope routes stay stubs for WP-3.6 / W13
+# Analytics + customer history
 # ---------------------------------------------------------------------------
-sales_analytics = stub_page("Sales analytics", name="sales_analytics")
+@login_required
+def sales_analytics(request):
+    """Compatibility route for the sales analytics board.
+
+    The actual analytics page is ``dashboard:marketing_analytics``; keeping
+    this redirect means old bookmarks and the route matrix still resolve
+    without a second implementation drifting from the dashboard view.
+    """
+    return redirect("dashboard:marketing_analytics")
+
+
 customer_history = stub_page("Customer purchase history", name="customer_history")

@@ -111,7 +111,7 @@ NAV_ITEMS = {
         # Reports
         {
             "label": "Sales analytics",
-            "url_name": "sales:sales_analytics",
+            "url_name": "dashboard:marketing_analytics",
             "icon": "chart",
             "group": "Reports",
         },
@@ -279,7 +279,7 @@ NAV_ITEMS = {
         },
         {
             "label": "Sales analytics",
-            "url_name": "sales:sales_analytics",
+            "url_name": "dashboard:marketing_analytics",
             "icon": "chart",
             "group": "Reports",
         },
