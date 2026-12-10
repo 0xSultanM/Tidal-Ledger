@@ -15,6 +15,8 @@ rows it created (``seed_demo.reset_demo_rows``).
 
 from __future__ import annotations
 
+import os
+
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -32,8 +34,19 @@ class Command(BaseCommand):
                 "core dataset is missing. Intended for the demo deployment."
             ),
         )
+        parser.add_argument(
+            "--force",
+            action="store_true",
+            help="Run without the DEMO_SEED=1 build guard.",
+        )
 
     def handle(self, *args, **options):
+        if not options["force"] and os.environ.get("DEMO_SEED") != "1":
+            self.stdout.write(
+                "demo data: DEMO_SEED is not 1 — skipped (use --force locally)"
+            )
+            return
+
         from finance.models import LedgerEntry
         from sales.models import SalesOpportunity
         from support.models import Customer, Ticket

@@ -102,7 +102,7 @@ Vercel Production environment. The guard runs after `migrate` and
 `collectstatic`:
 
 ```bash
-python manage.py ensure_demo_data --refresh-stale
+DEMO_SEED=1 python manage.py ensure_demo_data --refresh-stale
 ```
 
 An empty database receives the full `--scale demo` dataset. A partial database,
